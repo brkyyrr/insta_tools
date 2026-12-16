@@ -31,5 +31,21 @@
       "Konsola autoLikeStop() yazarak istediğin an durdurma",
       "Yeni gönderi çıkmazsa kendiliğinden durur"
     ]
+  },
+  {
+    "id": "reels-insights",
+    "name": "Reels İstatistikleri",
+    "version": "2.0.0",
+    "file": "tools/reels-insights/reels-insights.js",
+    "summary": "Kendi Reels'lerinin izlenme, etkileşim, kaydetme ve gönderme sayılarını toplar; tablo veya CSV olarak verir.",
+    "features": [
+      "İstediğin kadar Reels: sayı alanı boşsa hepsi, sayı yazarsan o kadarı okunur",
+      "Profil sayfasındaki Reels'leri tek tıkla listeye ekleme; bağlantı yazmazsan sayfadakiler kullanılır",
+      "İzlenme, kişi, etkileşim, beğeni, yorum, kaydetme, gönderme, takip ve takipçi oranı",
+      "Toplam ve ortalama izlenme özeti, ilerleme çubuğu",
+      "Tabloyu panoya kopyalama (Excel'e yapıştırılabilir) ve CSV indirme",
+      "Sonuçlar tarayıcıda saklanır, dışarı veri gönderilmez",
+      "Sürüklenebilir koyu tema panel"
+    ]
   }
 ]

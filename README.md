@@ -21,6 +21,7 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 | --- | --- | --- |
 | Takip Etmeyenler + Engelle | 2.5.0 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
 | Otomatik Beğenme (molalı) | 1.1.0 | [tools/autolike/autolike.js](tools/autolike/autolike.js) |
+| Reels İstatistikleri | 2.0.0 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -56,6 +57,19 @@ Ana sayfada aşağı kaydırarak gönderileri beğenir. 30 beğeniden sonra 3 da
 - Üst üste kaydırmalarda yeni gönderi çıkmazsa kendiliğinden durur.
 
 Ana sayfada (instagram.com) çalıştır. Konsoldaki mesajlardan ilerlemeyi ve mola geri sayımını takip edebilirsin.
+
+### Reels İstatistikleri
+
+Kendi Reels'lerinin "View insights" sayfalarını sırayla okur; izlenme, etkileşim, kaydetme ve gönderme sayılarını toplar.
+
+- **Kaç Reels okunsun?** alanı: boş bırakırsan listedeki hepsi, bir sayı yazarsan listenin başından o kadarı okunur.
+- Profilindeki Reels sekmesinde **Sayfadakileri ekle** düğmesi, ekranda görünen Reels'leri listeye ekler. Bağlantı yazmazsan sayfada bulunanlar kullanılır; daha fazlası için aşağı kaydır.
+- Okunan değerler: izlenme, kişi, etkileşim, beğeni, yorum, kaydetme, gönderme, takip, takipçi oranı ve yükleme tarihi.
+- Toplam ve ortalama izlenme özeti, ilerleme çubuğu.
+- **Tabloyu kopyala** (Excel'e yapıştırılabilir) ve **CSV indir**.
+- Sonuçlar bu tarayıcıda saklanır, dışarı veri gönderilmez. Hiçbir şeyi değiştirmez.
+
+Okuma için küçük bir pencere açılır; tarayıcı engellerse adres çubuğundan açılır pencerelere izin ver. Bu pencereyi kapatmak okumayı durdurur.
 
 ## Uyarı
 
