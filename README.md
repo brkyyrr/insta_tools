@@ -1,0 +1,53 @@
+# insta_tools
+
+Tarayıcı konsolunda (F12) çalışan Instagram araçları. Kurulum gerekmez: kodu kopyala, instagram.com'da konsola yapıştır.
+
+**Kolay kopyalama sayfası:** https://brkyyrr.github.io/insta_tools/
+Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
+
+## Nasıl kullanılır
+
+1. Bilgisayarda tarayıcıdan https://www.instagram.com adresini aç ve giriş yap.
+2. [Kopyalama sayfasından](https://brkyyrr.github.io/insta_tools/) aracın kodunu kopyala.
+   Sayfayı açamıyorsan aracın dosyasını aç ve sağ üstteki **Copy raw file** düğmesine bas.
+3. `F12` ile geliştirici araçlarını aç ve **Console** sekmesine geç.
+4. Kodu yapıştır ve `Enter`'a bas. Sağ altta aracın paneli açılır.
+
+> Chrome ilk yapıştırmada uyarı verirse konsola `allow pasting` yazıp `Enter`'a bas, sonra kodu tekrar yapıştır.
+
+## Araçlar
+
+| Araç | Sürüm | Dosya |
+| --- | --- | --- |
+| Takip Etmeyenler + Engelle | 2.5.0 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
+
+### Takip Etmeyenler + Engelle
+
+Seni geri takip etmeyenleri bulur; seçtiklerinin takibini bırakır veya onları engeller.
+
+- Önce takipçileri, sonra takip ettiklerini tarar; geri takip etmeyenler bulundukça listede belirir.
+- Seçilen kişilerin takibini bırakma.
+- Seçilen kişileri engelleme. Her engel Instagram'dan ayrıca doğrulanır.
+- Yarıda kalan taramaya kaldığı yerden devam etme.
+- Arama, filtreler (onaylı, gizli, profil resmi yok) ve kişi gizleme.
+- Kullanıcı adlarını panoya kopyalama.
+- Hesabı korumak için ayarlanabilir gecikme ve molalar.
+- Türkçe / İngilizce arayüz.
+
+Notlar:
+
+- Liste "seni takipten çıkanları" değil, "seni geri takip etmeyenleri" gösterir.
+- Engellemek kişiyi hem takip ettiklerinden hem takipçilerinden çıkarır. Engeller araçtan geri alınamaz; Instagram'da Ayarlar > Engellenenler bölümünden kaldırılır.
+- Instagram bir işlemi kısıtlarsa araç kendiliğinden durur. Tekrar denemeden önce birkaç saat bekle.
+
+Tarama ve takip bırakma bölümü [instagram.cobanov.dev](https://instagram.cobanov.dev) aracının koduna dayanır; engelleme özelliği sonradan eklendi.
+
+## Uyarı
+
+Bu araçlar Instagram'ın resmi olmayan web isteklerini kullanır. Instagram bunları değiştirebilir ve çok hızlı işlem yapan hesapları geçici olarak kısıtlayabilir. Gecikmeleri düşürme; kullanım sorumluluğu sana aittir.
+
+## Yeni araç eklemek
+
+1. Kodu `tools/<arac-adi>/<arac-adi>.js` olarak ekle.
+2. `tools.json` dosyasına aracın adını, sürümünü, dosya yolunu ve özelliklerini yaz. Kopyalama sayfası bu listeyi kendiliğinden okur.
+3. Bu README'deki **Araçlar** tablosuna bir satır ve kısa bir bölüm ekle.
