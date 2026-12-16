@@ -20,6 +20,7 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 | Araç | Sürüm | Dosya |
 | --- | --- | --- |
 | Takip Etmeyenler + Engelle | 2.5.0 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
+| Otomatik Beğenme (molalı) | 1.1.0 | [tools/autolike/autolike.js](tools/autolike/autolike.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -41,6 +42,20 @@ Notlar:
 - Instagram bir işlemi kısıtlarsa araç kendiliğinden durur. Tekrar denemeden önce birkaç saat bekle.
 
 Tarama ve takip bırakma bölümü [instagram.cobanov.dev](https://instagram.cobanov.dev) aracının koduna dayanır; engelleme özelliği sonradan eklendi.
+
+### Otomatik Beğenme (molalı)
+
+Ana sayfada aşağı kaydırarak gönderileri beğenir. 30 beğeniden sonra 3 dakika mola verir, sonra 30 beğeni daha yapar.
+
+- Turlar halinde beğenme: varsayılan 30 beğeni + 3 dk mola + 30 beğeni.
+- Ayarlar kodun başındadır: `BATCH_SIZE` (tur başına beğeni), `BATCH_COUNT` (tur sayısı), `BREAK_MINUTES` (mola).
+- Beğeniler arasında 2-3 sn rastgele bekleme.
+- Yalnızca gönderi kalplerine basar, yorum kalplerini atlar.
+- Her beğeniyi doğrular; beğenilemeyen gönderiyi atlar.
+- Durdurmak için konsola `autoLikeStop()` yazıp `Enter`'a bas.
+- Üst üste kaydırmalarda yeni gönderi çıkmazsa kendiliğinden durur.
+
+Ana sayfada (instagram.com) çalıştır. Konsoldaki mesajlardan ilerlemeyi ve mola geri sayımını takip edebilirsin.
 
 ## Uyarı
 

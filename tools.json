@@ -15,5 +15,21 @@
       "Hesabı korumak için ayarlanabilir gecikme ve molalar",
       "Türkçe / İngilizce arayüz"
     ]
+  },
+  {
+    "id": "autolike",
+    "name": "Otomatik Beğenme (molalı)",
+    "version": "1.1.0",
+    "file": "tools/autolike/autolike.js",
+    "summary": "Ana sayfada aşağı kaydırarak gönderileri beğenir; 30 beğeniden sonra 3 dakika mola verip bir tur daha yapar.",
+    "features": [
+      "Turlar halinde beğenme: varsayılan 30 beğeni + 3 dk mola + 30 beğeni",
+      "Tur sayısı, tur başına beğeni ve mola süresi kodun başından değiştirilebilir",
+      "Beğeniler arasında 2-3 sn rastgele bekleme",
+      "Yalnızca gönderi kalplerine basar, yorum kalplerini atlar",
+      "Her beğeniyi doğrular, beğenilemeyen gönderiyi atlar",
+      "Konsola autoLikeStop() yazarak istediğin an durdurma",
+      "Yeni gönderi çıkmazsa kendiliğinden durur"
+    ]
   }
 ]
