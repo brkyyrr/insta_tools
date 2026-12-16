@@ -21,7 +21,8 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 | --- | --- | --- |
 | Takip Etmeyenler + Engelle | 2.5.0 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
 | Otomatik Beğenme (molalı) | 1.1.0 | [tools/autolike/autolike.js](tools/autolike/autolike.js) |
-| Reels İstatistikleri | 2.0.0 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
+| Reels İstatistikleri | 2.0.1 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
+| Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -70,6 +71,20 @@ Kendi Reels'lerinin "View insights" sayfalarını sırayla okur; izlenme, etkile
 - Sonuçlar bu tarayıcıda saklanır, dışarı veri gönderilmez. Hiçbir şeyi değiştirmez.
 
 Okuma için küçük bir pencere açılır; tarayıcı engellerse adres çubuğundan açılır pencerelere izin ver. Bu pencereyi kapatmak okumayı durdurur.
+
+### Profil Beğenme
+
+Birinin profilinde gönderileri yan yana geçerek beğenir.
+
+1. Profili aç ve ilk gönderiye tıkla; gönderi penceresi açılsın.
+2. Kodu konsola yapıştır. Sol altta panel açılır.
+3. **Kaç gönderi beğenilsin?** alanına sayıyı yaz (varsayılan 30) ve **Başlat**'a bas.
+
+- Gönderiler arasında pencerenin sağ okuyla geçer; ok bulunamazsa klavyenin sağ ok tuşunu dener.
+- Zaten beğenilmiş gönderileri atlar ve sayıya katmaz.
+- Yalnızca gönderinin kalbine basar; yorum kalplerini ve çoklu fotoğraf okunu karıştırmaz.
+- Her beğeniyi doğrular. Profilin sonuna gelince kendiliğinden durur.
+- Beğeniler arasında 2-3 sn rastgele bekleme. **Durdur** ile istediğin an durdurabilirsin.
 
 ## Uyarı
 

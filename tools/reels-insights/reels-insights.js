@@ -74,7 +74,7 @@
     display: flex; flex-direction: column; z-index: 2147483647; background: #161513; color: #f7f4ef;
     border: 1px solid rgba(247,244,239,.10); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3);
     font: 13px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow: hidden; color-scheme: dark; }
-  #${ID} button, #${ID} input, #${ID} textarea { font: inherit; color: inherit; }
+  #${ID} button, #${ID} input, #${ID} textarea { font: inherit; color: inherit; min-width: 0; margin: 0; }
   #${ID} .iz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 12px 14px;
     border-bottom: 1px solid rgba(247,244,239,.10); cursor: grab; user-select: none; }
   #${ID} .iz-brand { display: flex; align-items: center; gap: 10px; }

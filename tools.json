@@ -35,7 +35,7 @@
   {
     "id": "reels-insights",
     "name": "Reels İstatistikleri",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "file": "tools/reels-insights/reels-insights.js",
     "summary": "Kendi Reels'lerinin izlenme, etkileşim, kaydetme ve gönderme sayılarını toplar; tablo veya CSV olarak verir.",
     "features": [
@@ -46,6 +46,22 @@
       "Tabloyu panoya kopyalama (Excel'e yapıştırılabilir) ve CSV indirme",
       "Sonuçlar tarayıcıda saklanır, dışarı veri gönderilmez",
       "Sürüklenebilir koyu tema panel"
+    ]
+  },
+  {
+    "id": "profile-like",
+    "name": "Profil Beğenme",
+    "version": "1.1.0",
+    "file": "tools/profile-like/profile-like.js",
+    "summary": "Birinin profilinde gönderi penceresini açınca gönderileri yan yana geçerek beğenir; kaç beğeni yapılacağını panelden yazarsın.",
+    "features": [
+      "Panelde \"Kaç gönderi beğenilsin?\" alanı (varsayılan 30)",
+      "Gönderiler arasında sağ ok ile geçiş; ok bulunamazsa klavye sağ ok tuşu",
+      "Zaten beğenilmiş gönderileri atlar ve saymaz",
+      "Yalnızca gönderi kalbine basar; yorum kalplerini ve çoklu fotoğraf okunu karıştırmaz",
+      "Her beğeniyi doğrular",
+      "Profilin sonuna gelince kendiliğinden durur",
+      "İlerleme çubuğu, Başlat / Durdur düğmeleri, sürüklenebilir panel"
     ]
   }
 ]
