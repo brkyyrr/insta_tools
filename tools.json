@@ -35,7 +35,7 @@
   {
     "id": "reels-insights",
     "name": "Reels İstatistikleri",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "file": "tools/reels-insights/reels-insights.js",
     "summary": "Kendi Reels'lerinin izlenme, etkileşim, kaydetme ve gönderme sayılarını toplar; tablo veya CSV olarak verir.",
     "features": [

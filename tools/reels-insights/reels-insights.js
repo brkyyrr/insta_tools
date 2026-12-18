@@ -83,10 +83,21 @@
   #${ID} .iz-sub { font-size: 11px; color: #9a948a; }
   #${ID} .iz-x { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #9a948a; cursor: pointer; font-size: 16px; }
   #${ID} .iz-x:hover { background: #201e1a; color: #f7f4ef; }
-  #${ID} .iz-body { padding: 12px 14px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  #${ID} .iz-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #9a948a; font-size: 12px; }
-  #${ID} textarea { width: 100%; height: 70px; resize: vertical; background: #201e1a; border: 1px solid rgba(247,244,239,.10);
-    border-radius: 8px; padding: 8px 10px; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #${ID} [hidden] { display: none !important; }
+  #${ID} .iz-body { flex: 1 1 auto; min-height: 0; padding: 12px 14px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  #${ID} .iz-body > * { flex-shrink: 0; }   /* kayıtlar çoğalınca üstteki alanlar sıkışmasın, panel kaysın */
+  #${ID} .iz-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #1c1a17;
+    border: 1px solid rgba(247,244,239,.08); border-radius: 10px; }
+  #${ID} .iz-step { font-size: 12px; font-weight: 600; color: #f7f4ef; }
+  #${ID} .iz-info { display: flex; align-items: center; gap: 10px; color: #9a948a; font-size: 12px; }
+  #${ID} .iz-info > span { flex: 1 1 auto; min-width: 0; }
+  #${ID} .iz-info > button { flex: 0 0 auto; }
+  #${ID} .iz-found { color: #f7f4ef; font-weight: 600; }
+  #${ID} textarea { display: block; width: 100%; height: 76px; min-height: 76px; resize: vertical; background: #201e1a;
+    border: 1px solid rgba(247,244,239,.10); border-radius: 8px; padding: 8px 10px;
+    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #${ID} textarea::placeholder, #${ID} input::placeholder { color: #6f6a62; }
+  #${ID} .iz-divider { height: 1px; background: rgba(247,244,239,.08); }
   #${ID} textarea:focus, #${ID} input:focus { outline: none; border-color: #f0508a; }
   #${ID} .iz-run { display: flex; align-items: flex-end; gap: 8px; }
   #${ID} .iz-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #9a948a; }
@@ -101,7 +112,8 @@
   #${ID} .iz-btn--danger:hover:not(:disabled) { background: rgba(240,106,93,.15); border-color: rgba(240,106,93,.5); color: #f06a5d; }
   #${ID} .iz-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; }
   #${ID} .iz-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(135deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); transition: width .3s; }
-  #${ID} .iz-status { font-size: 12px; color: #9a948a; min-height: 1em; }
+  #${ID} .iz-status { font-size: 12px; color: #9a948a; }
+  #${ID} .iz-status:empty { display: none; }
   #${ID} .iz-status.iz-strong { color: #f7f4ef; font-weight: 500; }
   #${ID} .iz-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   #${ID} .iz-stat { background: #201e1a; border-radius: 8px; padding: 8px 10px; }
@@ -140,8 +152,11 @@
   head.append(brand, xBtn);
 
   const body = el('div', 'iz-body');
+  const card = el('div', 'iz-card');
   const infoRow = el('div', 'iz-info');
   const info = el('span');
+  const foundCount = el('span', 'iz-found', '0');
+  info.append(foundCount, ' gönderi bulundu · daha fazlası için aşağı kaydır');
   const addBtn = btn('Sayfadakileri ekle', () => addFound(), 'iz-btn--small');
   infoRow.append(info, addBtn);
 
@@ -154,7 +169,7 @@
   const countInput = el('input');
   countInput.type = 'number'; countInput.min = '1'; countInput.step = '1'; countInput.inputMode = 'numeric';
   countInput.placeholder = 'Boş = hepsi';
-  field.append(el('span', '', 'Kaç Reels okunsun?'), countInput);
+  field.append(el('span', 'iz-step', '2. Kaç Reels okunsun?'), countInput);
   const startBtn = btn('Başlat', () => start(), 'iz-btn--primary');
   const stopBtn = btn('Durdur', () => { stopped = true; setStatus('Durduruluyor…', true); });
   stopBtn.disabled = true;
@@ -164,7 +179,9 @@
   const status = el('div', 'iz-status');
   const summary = el('div', 'iz-summary');
   const list = el('div', 'iz-list');
-  body.append(infoRow, links, runRow, bar, status, summary, list);
+  bar.hidden = true;
+  card.append(el('div', 'iz-step', '1. Okunacak Reels'), infoRow, links, el('div', 'iz-divider'), runRow);
+  body.append(card, bar, status, summary, list);
 
   const foot = el('footer', 'iz-foot');
   foot.append(
@@ -200,7 +217,7 @@
       const alt = a.querySelector('img')?.alt || '';
       if (!found.get(m[2])) found.set(m[2], alt.split('\n')[0].slice(0, 70));
     }
-    info.textContent = `Bu sayfada ${found.size} gönderi bulundu. Daha fazlası için aşağı kaydır.`;
+    foundCount.textContent = String(found.size);
   }
   const codes = () => [...new Set([...links.value.matchAll(/\/(?:p|reel)\/([\w-]{8,14})/g)].map((m) => m[1])
     .concat([...links.value.matchAll(/\/insights\/media\/(\d{15,20})/g)].map((m) => toCode(m[1]))))];
@@ -267,6 +284,7 @@
     startBtn.disabled = true; stopBtn.disabled = false; countInput.disabled = true;
     const bad = []; let ok = 0;
     setProgress(0, todo.length);
+    bar.hidden = false;
     try {
       for (let i = 0; i < todo.length && !stopped; i++) {
         const code = todo[i], id = toId(code);
