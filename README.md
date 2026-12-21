@@ -19,7 +19,7 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 
 | Araç | Sürüm | Dosya |
 | --- | --- | --- |
-| Takip Etmeyenler + Engelle | 2.5.0 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
+| Takip Etmeyenler + Engelle | 2.5.1 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
 | Otomatik Beğenme (molalı) | 1.1.0 | [tools/autolike/autolike.js](tools/autolike/autolike.js) |
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
