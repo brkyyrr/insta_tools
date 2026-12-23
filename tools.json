@@ -2,7 +2,7 @@
   {
     "id": "unfollower",
     "name": "Takip Etmeyenler + Engelle",
-    "version": "2.5.1",
+    "version": "2.5.2",
     "file": "tools/unfollower/unfollower.js",
     "summary": "Seni geri takip etmeyenleri bulur; seçtiklerinin takibini bırakır veya onları engeller.",
     "features": [
