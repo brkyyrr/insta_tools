@@ -66,19 +66,23 @@
   },
   {
     "id": "commenters",
-    "name": "Yorumcu İnceleme",
-    "version": "1.0.0",
+    "name": "Yorumcu ve Takipçi İnceleme",
+    "version": "1.2.0",
     "file": "tools/commenters/commenters.js",
-    "summary": "Bir gönderiye yorum yapanlardan açık profilleri listeler; seçtiklerini grup grup sekmede açar.",
+    "summary": "Bir gönderiye yorum yapanları bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini sekmede açar; gizli profillere giden takip isteklerini listede tutar.",
     "features": [
-      "Panelde \"Kaç kişi toplansın?\" alanı (varsayılan 100, boşsa hepsi), kaldığı yerden devam etme",
+      "Yorumcular, Takipçiler ve Takip ettikleri ayrı sekmelerde; aynı anda yalnız biri çalışır",
+      "Panelde \"Kaç kişi toplansın?\" alanı (varsayılan 100), kaldığı yerden devam etme",
       "Ekranda görünmeyen yorumları da okur; gerekirse yorum listesini kendisi kaydırır",
-      "Gizli profilleri eler",
+      "Açık ve gizli profiller ayrı bölümlerde",
+      "Gizli profillere gönderdiğin takip isteklerini adresleriyle listede tutma ve durumlarına bakma",
+      "Kabul edilmeyen isteği tek tıkla geri çekme",
+      "Seçilen gizli hesaplara onayınla takip isteği gönderme (bir seferde en çok 10, günde en çok 20)",
       "Yanıt yazanları da ekleme seçeneği",
       "Seçilen profilleri 5'er 5'er sekmede açma (sayı değiştirilebilir)",
       "Daha önce açılan profilleri gizleme veya tek tıkla yeniden seçme; kayıt yalnız tarayıcıda durur",
       "Hız sınırı veya uyarı gelince kendiliğinden durur",
-      "Takip, beğeni, yorum veya mesaj göndermez"
+      "Beğeni, yorum veya mesaj göndermez; onaylamadan takip isteği göndermez"
     ]
   }
 ]

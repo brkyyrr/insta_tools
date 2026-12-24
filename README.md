@@ -23,7 +23,7 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 | Otomatik Beğenme (molalı) | 1.1.0 | [tools/autolike/autolike.js](tools/autolike/autolike.js) |
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
-| Yorumcu İnceleme | 1.0.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
+| Yorumcu ve Takipçi İnceleme | 1.2.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -87,23 +87,47 @@ Birinin profilinde gönderileri yan yana geçerek beğenir.
 - Her beğeniyi doğrular. Profilin sonuna gelince kendiliğinden durur.
 - Beğeniler arasında 2-3 sn rastgele bekleme. **Durdur** ile istediğin an durdurabilirsin.
 
-### Yorumcu İnceleme
+### Yorumcu ve Takipçi İnceleme
 
-Bir gönderiye yorum yapanlardan açık (gizli olmayan) profilleri listeler; seçtiklerini grup grup sekmede açar.
+Bir gönderiye yorum yapanları bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini grup grup sekmede açar. Gizli profillere giden takip isteklerini listede tutar.
 
-1. Gönderiyi aç; adres çubuğunda `/p/` veya `/reel/` görünsün.
-2. Kodu konsola yapıştır. Sol altta panel açılır.
-3. **Kaç kişi toplansın?** alanına sayıyı yaz (varsayılan 100, boş bırakırsan hepsi) ve **Başlat**'a bas. Daha fazlası için **Devam et**.
+1. Kodu konsola yapıştır. Sol altta panel açılır.
+2. Sekmeyi seç:
+   - **Yorumcular:** önce gönderiyi aç (adres çubuğunda `/p/` veya `/reel/` görünsün).
+   - **Takipçiler** veya **Takip ettikleri:** kişinin profilini aç; **Kimin?** alanına adı kendiliğinden gelir. Başka birinin adını elle de yazabilirsin.
+3. **Kaç kişi toplansın?** alanına sayıyı yaz (varsayılan 100; boş bırakırsan yorumcuların hepsi, diğer iki sekmede bir turda en çok 1000) ve **Başlat**'a bas. Daha fazlası için **Devam et**.
 4. İstemediğin kişilerin işaretini kaldır, **Sıradaki 5 profili aç**'a bas.
 
 - Tarayıcı izin vermeden tek tıkla yalnız bir sekme açar. Hepsi birden açılsın istersen adres çubuğunun solundaki simgeden **Site ayarları > Pop-up'lar ve yönlendirmeler > İzin ver** yolunu izle.
 - İzin vermek istemezsen `Ctrl` basılıyken listedeki adlara tıkla; her tıklama bir profili arka sekmede açar.
 - Ekranda görünmeyen yorumları da sayfa sayfa okur. Instagram devamını vermezse yorum listesini kendisi aşağı kaydırır; bu sırada gönderiyi açık ve sekmeyi önde tut.
+- Her sekme kendi listesini tutar; aynı anda yalnız biri çalışır.
+- Takipçileri ve takip edilenleri 25'er okur. Gizli bir profilin listeleri, seni kabul etmediyse görünmez; bazı hesaplarda Instagram listenin yalnız bir bölümünü verir.
 - Yanıt yazanları da ekleme seçeneği (daha çok istek gönderir).
-- Gizli profilleri eler. Gizlilik bilgisi yorumlarla gelmezse profilleri 4-7 sn arayla tek tek kontrol eder.
+- Açık ve gizli profiller ayrı bölümlerde durur. Gizliliği okunamayanlar **Açık** bölümünde işaretli görünür.
 - Daha önce açılan profilleri gizler. Yeniden açmak istersen **Açılanları da seç**'e bas. Bu kayıt yalnız tarayıcıda durur, **Açtıklarımı unut** ile silinir.
 - Instagram sınır koyar veya uyarı verirse hemen durur.
-- Takip, beğeni, yorum veya mesaj göndermez. Kişi listesi sayfa kapanınca silinir, dışarı gönderilmez.
+- Beğeni, yorum veya mesaj göndermez. Takip isteği yalnız seçtiğin gizli hesaplara, sen onaylayınca gider. Toplanan liste sayfa kapanınca silinir, dışarı gönderilmez.
+
+**Takip isteklerini izleme**
+
+1. **Gizli** bölümünden bir profili aç ve açılan sekmede **Takip Et**'e kendin bas. İstek **İsteklerim** listesine kendiliğinden eklenir.
+2. Profili `Ctrl` ile açtıysan yanındaki **istek gönderdim**'e bas. Daha önce gönderdiğin istekleri **İsteklerim** bölümünde kullanıcı adı veya adresle ekleyebilirsin.
+3. Sonraki günlerde aracı instagram.com'da herhangi bir sayfada çalıştır, **İsteklerim > Durumlara bak**'a bas. Araç profilleri küçük bir pencerede 4-7 sn arayla açıp kabul edilenleri işaretler.
+4. Kabul edilmeyen isteğin yanındaki **Geri çek**'e bas (**Gizli** listesinde de vardır). Her tıklama yalnız o kişinin isteğini geri çeker ve sonucu doğrular; istek bu arada kabul edildiyse dokunmaz.
+
+**Seçili gizli hesaplara istek gönderme**
+
+1. **Gizli** bölümünde kişileri işaretle; başta kimse seçili gelmez.
+2. **Seçili N gizli hesaba istek gönder**'e bas. Araç adları gösterir; ikinci basışta başlar.
+3. Araç profilleri küçük bir pencerede sırayla açıp **Takip Et**'e basar, sonucu doğrular ve kişiyi **İsteklerim**'e ekler.
+
+- Bir seferde en çok 10, günde en çok 20 istek gönderir; istekler arasında 25-50 sn bekler. Sayılar kodun başındadır (`MAX_SEND`, `MAX_SEND_DAY`, `SEND_DELAY_MS`).
+- Artık gizli olmayan, takip ettiğin veya zaten istek gönderdiğin kişiyi atlar.
+- Uyarı gelirse veya istek doğrulanamazsa durur. Instagram sınır koyduysa 3 saat istek göndermez.
+- Otomatik takip isteği Instagram kurallarına aykırıdır ve hesabın kısıtlanmasına en çok yol açan işlemlerden biridir.
+
+İstek listesi yalnız bu tarayıcıda durur; site verileri silinirse kaybolur. **Adresleri kopyala** ile yedek alabilirsin. Araç Türkçe ve İngilizce Instagram arayüzünü tanır.
 
 ## Uyarı
 
