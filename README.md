@@ -7,6 +7,8 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 
 ## Nasıl kullanılır
 
+![Başlangıç: kodu kopyala, konsola yapıştır, panel açılır](docs/img/baslangic.webp)
+
 1. Bilgisayarda tarayıcıdan https://www.instagram.com adresini aç ve giriş yap.
 2. [Kopyalama sayfasından](https://brkyyrr.github.io/insta_tools/) aracın kodunu kopyala.
    Sayfayı açamıyorsan aracın dosyasını aç ve sağ üstteki **Copy raw file** düğmesine bas.
@@ -16,6 +18,8 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 > Chrome ilk yapıştırmada uyarı verirse konsola `allow pasting` yazıp `Enter`'a bas, sonra kodu tekrar yapıştır.
 
 ## Araçlar
+
+Görsellerdeki kişiler ve sayılar örnektir. Yakından bakmak için görsele tıkla.
 
 | Araç | Sürüm | Dosya |
 | --- | --- | --- |
@@ -28,6 +32,8 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 ### Takip Etmeyenler + Engelle
 
 Seni geri takip etmeyenleri bulur; seçtiklerinin takibini bırakır veya onları engeller.
+
+![Takip Etmeyenler: taramayı başlat, kişileri seç, takibi bırak veya engelle](docs/img/takip-etmeyenler.webp)
 
 - Önce takipçileri, sonra takip ettiklerini tarar; geri takip etmeyenler bulundukça listede belirir.
 - Seçilen kişilerin takibini bırakma.
@@ -50,6 +56,8 @@ Tarama ve takip bırakma bölümü [instagram.cobanov.dev](https://instagram.cob
 
 Ana sayfada aşağı kaydırarak gönderileri beğenir. 30 beğeniden sonra 3 dakika mola verir, sonra 30 beğeni daha yapar.
 
+![Otomatik Beğenme: ana sayfada yapıştır, konsoldan izle, autoLikeStop() ile durdur](docs/img/otomatik-begenme.webp)
+
 - Turlar halinde beğenme: varsayılan 30 beğeni + 3 dk mola + 30 beğeni.
 - Ayarlar kodun başındadır: `BATCH_SIZE` (tur başına beğeni), `BATCH_COUNT` (tur sayısı), `BREAK_MINUTES` (mola).
 - Beğeniler arasında 2-3 sn rastgele bekleme.
@@ -64,6 +72,8 @@ Ana sayfada (instagram.com) çalıştır. Konsoldaki mesajlardan ilerlemeyi ve m
 
 Kendi Reels'lerinin "View insights" sayfalarını sırayla okur; izlenme, etkileşim, kaydetme ve gönderme sayılarını toplar.
 
+![Reels İstatistikleri: Reels'leri ekle, sayıyı yazıp başlat, tabloyu al](docs/img/reels-istatistikleri.webp)
+
 - **Kaç Reels okunsun?** alanı: boş bırakırsan listedeki hepsi, bir sayı yazarsan listenin başından o kadarı okunur.
 - Profilindeki Reels sekmesinde **Sayfadakileri ekle** düğmesi, ekranda görünen Reels'leri listeye ekler. Bağlantı yazmazsan sayfada bulunanlar kullanılır; daha fazlası için aşağı kaydır.
 - Okunan değerler: izlenme, kişi, etkileşim, beğeni, yorum, kaydetme, gönderme, takip, takipçi oranı ve yükleme tarihi.
@@ -77,6 +87,8 @@ Okuma için küçük bir pencere açılır; tarayıcı engellerse adres çubuğu
 
 Birinin profilinde gönderileri yan yana geçerek beğenir.
 
+![Profil Beğenme: ilk gönderiyi aç, sayıyı yazıp başlat, ilerlemeyi izle](docs/img/profil-begenme.webp)
+
 1. Profili aç ve ilk gönderiye tıkla; gönderi penceresi açılsın.
 2. Kodu konsola yapıştır. Sol altta panel açılır.
 3. **Kaç gönderi beğenilsin?** alanına sayıyı yaz (varsayılan 30) ve **Başlat**'a bas.
@@ -89,7 +101,9 @@ Birinin profilinde gönderileri yan yana geçerek beğenir.
 
 ### Yorumcu ve Takipçi İnceleme
 
-Bir gönderiye yorum yapanları bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini grup grup sekmede açar. Gizli profillere giden takip isteklerini listede tutar.
+Bir gönderiye yorum yapanları, bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini grup grup sekmede açar. Gizli profillere giden takip isteklerini listede tutar.
+
+![Yorumcu ve Takipçi İnceleme: kaynağı seç, açık ve gizli listelere bak, profilleri aç](docs/img/yorumcu-takipci.webp)
 
 1. Kodu konsola yapıştır. Sol altta panel açılır.
 2. Sekmeyi seç:
@@ -110,6 +124,8 @@ Bir gönderiye yorum yapanları bir profilin takipçilerini veya takip ettikleri
 - Beğeni, yorum veya mesaj göndermez. Takip isteği yalnız seçtiğin gizli hesaplara, sen onaylayınca gider. Toplanan liste sayfa kapanınca silinir, dışarı gönderilmez.
 
 **Takip isteklerini izleme**
+
+![Takip istekleri: gizli hesapları seç, onayla, durumu izle ve geri çek](docs/img/takip-istekleri.webp)
 
 1. **Gizli** bölümünden bir profili aç ve açılan sekmede **Takip Et**'e kendin bas. İstek **İsteklerim** listesine kendiliğinden eklenir.
 2. Profili `Ctrl` ile açtıysan yanındaki **istek gönderdim**'e bas. Daha önce gönderdiğin istekleri **İsteklerim** bölümünde kullanıcı adı veya adresle ekleyebilirsin.
@@ -136,5 +152,5 @@ Bu araçlar Instagram'ın resmi olmayan web isteklerini kullanır. Instagram bun
 ## Yeni araç eklemek
 
 1. Kodu `tools/<arac-adi>/<arac-adi>.js` olarak ekle.
-2. `tools.json` dosyasına aracın adını, sürümünü, dosya yolunu ve özelliklerini yaz. Kopyalama sayfası bu listeyi kendiliğinden okur.
+2. `tools.json` dosyasına aracın adını, sürümünü, dosya yolunu ve özelliklerini yaz. Görsel anlatım için resmi `docs/img/` klasörüne koyup `guide` listesine ekle. Kopyalama sayfası bu listeyi kendiliğinden okur.
 3. Bu README'deki **Araçlar** tablosuna bir satır ve kısa bir bölüm ekle.

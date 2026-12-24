@@ -4,6 +4,9 @@
     "name": "Takip Etmeyenler + Engelle",
     "version": "2.5.2",
     "file": "tools/unfollower/unfollower.js",
+    "guide": [
+      { "src": "docs/img/takip-etmeyenler.webp", "alt": "Takip Etmeyenler: taramayı başlat, kişileri seç, takibi bırak veya engelle" }
+    ],
     "summary": "Seni geri takip etmeyenleri bulur; seçtiklerinin takibini bırakır veya onları engeller.",
     "features": [
       "Önce takipçileri, sonra takip ettiklerini tarar; geri takip etmeyenler bulundukça listede belirir",
@@ -21,6 +24,9 @@
     "name": "Otomatik Beğenme (molalı)",
     "version": "1.1.0",
     "file": "tools/autolike/autolike.js",
+    "guide": [
+      { "src": "docs/img/otomatik-begenme.webp", "alt": "Otomatik Beğenme: ana sayfada yapıştır, konsoldan izle, autoLikeStop() ile durdur" }
+    ],
     "summary": "Ana sayfada aşağı kaydırarak gönderileri beğenir; 30 beğeniden sonra 3 dakika mola verip bir tur daha yapar.",
     "features": [
       "Turlar halinde beğenme: varsayılan 30 beğeni + 3 dk mola + 30 beğeni",
@@ -37,6 +43,9 @@
     "name": "Reels İstatistikleri",
     "version": "2.0.2",
     "file": "tools/reels-insights/reels-insights.js",
+    "guide": [
+      { "src": "docs/img/reels-istatistikleri.webp", "alt": "Reels İstatistikleri: Reels'leri ekle, sayıyı yazıp başlat, tabloyu al" }
+    ],
     "summary": "Kendi Reels'lerinin izlenme, etkileşim, kaydetme ve gönderme sayılarını toplar; tablo veya CSV olarak verir.",
     "features": [
       "İstediğin kadar Reels: sayı alanı boşsa hepsi, sayı yazarsan o kadarı okunur",
@@ -53,6 +62,9 @@
     "name": "Profil Beğenme",
     "version": "1.1.0",
     "file": "tools/profile-like/profile-like.js",
+    "guide": [
+      { "src": "docs/img/profil-begenme.webp", "alt": "Profil Beğenme: ilk gönderiyi aç, sayıyı yazıp başlat, ilerlemeyi izle" }
+    ],
     "summary": "Birinin profilinde gönderi penceresini açınca gönderileri yan yana geçerek beğenir; kaç beğeni yapılacağını panelden yazarsın.",
     "features": [
       "Panelde \"Kaç gönderi beğenilsin?\" alanı (varsayılan 30)",
@@ -69,7 +81,11 @@
     "name": "Yorumcu ve Takipçi İnceleme",
     "version": "1.2.0",
     "file": "tools/commenters/commenters.js",
-    "summary": "Bir gönderiye yorum yapanları bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini sekmede açar; gizli profillere giden takip isteklerini listede tutar.",
+    "guide": [
+      { "src": "docs/img/yorumcu-takipci.webp", "alt": "Yorumcu ve Takipçi İnceleme: kaynağı seç, açık ve gizli listelere bak, profilleri aç" },
+      { "src": "docs/img/takip-istekleri.webp", "alt": "Takip istekleri: gizli hesapları seç, onayla, durumu izle ve geri çek" }
+    ],
+    "summary": "Bir gönderiye yorum yapanları, bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini sekmede açar; gizli profillere giden takip isteklerini listede tutar.",
     "features": [
       "Yorumcular, Takipçiler ve Takip ettikleri ayrı sekmelerde; aynı anda yalnız biri çalışır",
       "Panelde \"Kaç kişi toplansın?\" alanı (varsayılan 100), kaldığı yerden devam etme",
