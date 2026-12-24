@@ -79,15 +79,15 @@
   {
     "id": "commenters",
     "name": "Yorumcu ve Takipçi İnceleme",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "file": "tools/commenters/commenters.js",
     "guide": [
       { "src": "docs/img/yorumcu-takipci.webp", "alt": "Yorumcu ve Takipçi İnceleme: kaynağı seç, açık ve gizli listelere bak, profilleri aç" },
       { "src": "docs/img/takip-istekleri.webp", "alt": "Takip istekleri: gizli hesapları seç, onayla, durumu izle ve geri çek" }
     ],
-    "summary": "Bir gönderiye yorum yapanları, bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini sekmede açar; gizli profillere giden takip isteklerini listede tutar.",
+    "summary": "Bir gönderiye yorum yapanları veya gönderiyi beğenenleri, bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini sekmede açar; gizli profillere giden takip isteklerini listede tutar.",
     "features": [
-      "Yorumcular, Takipçiler ve Takip ettikleri ayrı sekmelerde; aynı anda yalnız biri çalışır",
+      "Yorumcular, Beğenenler, Takipçiler ve Takip ettikleri ayrı sekmelerde; aynı anda yalnız biri çalışır",
       "Panelde \"Kaç kişi toplansın?\" alanı (varsayılan 100), kaldığı yerden devam etme",
       "Ekranda görünmeyen yorumları da okur; gerekirse yorum listesini kendisi kaydırır",
       "Açık ve gizli profiller ayrı bölümlerde",

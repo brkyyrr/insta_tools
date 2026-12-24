@@ -1,4 +1,4 @@
-/* Yorumcu ve Takipçi İnceleme: bir gönderiye yorum yapanları, bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır,
+/* Yorumcu ve Takipçi İnceleme: bir gönderiye yorum yapanları veya gönderiyi beğenenleri, bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır,
    seçtiklerini sekmede açar, gizli hesaplara gönderilen takip isteklerini listede tutar.
    Kullanım: bir gönderi (/p/... veya /reel/...) ya da bir profil sayfası aç, bu kodu F12 > Console'a yapıştır, panelde sekmeyi seçip Başlat'a bas.
    Her sekme kendi listesini tutar; aynı anda yalnız biri çalışır.
@@ -121,13 +121,14 @@
   /* ---------- toplama durumu ---------- */
   // extra: Instagram kişileri paketle verir; istenen sayıyı (target) aşanlar burada bekler, Devam et'te önce onlar eklenir
   // people: kullanıcı adı -> { id, username, fullName, avatar, verified, isPrivate (true/false/null), text, selected }
-  const newJob = (source) => ({ kind: source?.kind || 'post', key: source?.key || '', mediaId: source?.kind === 'post' ? source.key : '', userId: '', limited: false, people: new Map(), target: Infinity, extra: new Map(), ownerId: '', ownerName: '', cursor: null, started: false, finished: false, needScroll: false, total: 0, seenComments: new Set(), replyCount: 0, seenCursors: new Set(), replyQueue: [], queuedReplies: new Set() });
-  // Her sekmenin kendi listesi vardır. mode: açık sekme ('post', 'followers', 'following', 'requests'); job: son açılan kaynak sekmesinin listesi
-  const jobs = Object.fromEntries(['post', 'followers', 'following'].map((kind) => [kind, newJob({ kind, key: '' })]));
+  const onPost = (kind) => kind === 'post' || kind === 'likers';   // kaynağı açık gönderi olan sekmeler
+  const newJob = (source) => ({ kind: source?.kind || 'post', key: source?.key || '', mediaId: onPost(source?.kind) ? source.key : '', userId: '', limited: false, people: new Map(), target: Infinity, extra: new Map(), ownerId: '', ownerName: '', cursor: null, started: false, finished: false, needScroll: false, total: 0, seenComments: new Set(), replyCount: 0, seenCursors: new Set(), replyQueue: [], queuedReplies: new Set() });
+  // Her sekmenin kendi listesi vardır. mode: açık sekme ('post', 'likers', 'followers', 'following', 'requests'); job: son açılan kaynak sekmesinin listesi
+  const jobs = Object.fromEntries(['post', 'likers', 'followers', 'following'].map((kind) => [kind, newJob({ kind, key: '' })]));
   let mode = currentMediaId() || !currentProfile() ? 'post' : /\/following(\/|$)/.test(location.pathname) ? 'following' : 'followers';
   let job = jobs[mode];
   function currentSource() {
-    const key = job.kind === 'post' ? currentMediaId() : targetInput.value.trim() ? parseUsername(targetInput.value) : currentProfile();
+    const key = onPost(job.kind) ? currentMediaId() : targetInput.value.trim() ? parseUsername(targetInput.value) : currentProfile();
     return key ? { kind: job.kind, key } : null;
   }
   let running = false, stopped = false, destroyed = false, wake = null, requestCount = 0;
@@ -226,6 +227,23 @@
     }
   }
 
+  /* ---------- beğenenler ---------- */
+  // Instagram beğenenleri tek yanıtta verir, devamı istenemez. İstenen sayıyı aşanlar job.extra'da bekler; Devam et yeni istek göndermez.
+  async function collectLikers() {
+    if (job.started) return;
+    const data = await pacedGet(`/api/v1/media/${job.mediaId}/likers/`, PAGE_DELAY_MS);
+    if (!data) return;
+    if (!Array.isArray(data.users)) throw new Error('Beğenenler okunamadı. Instagram yanıt yapısını değiştirmiş olabilir.');
+    if (!data.users.length) throw new Error('Hiç beğenen gelmedi. Gönderi beğenilmemiş olabilir veya Instagram listeyi göstermiyor.');
+    job.started = job.finished = true;
+    job.received = data.users.length;
+    job.total = Number(data.user_count) || 0;
+    job.limited = job.total > job.received;
+    job.ownerId = (document.cookie.match(/(?:^|; )ds_user_id=(\d+)/) || [])[1] || '';   // kendi beğenin listeye girmesin
+    for (const user of data.users) addPerson(user, user.full_name);
+    render();
+  }
+
   /* ---------- takipçiler ve takip edilenler ---------- */
   // Profil numarası sayfanın kaynağında yazar. Sayfa içinden gelindiyse kaynak eski profile ait olabilir; o zaman profil yeniden okunur.
   async function findUserId(username) {
@@ -309,11 +327,11 @@
     if (!(count >= 1) || (count !== Infinity && !Number.isInteger(count))) { setWarn('Kişi sayısına 1 veya daha büyük bir tam sayı yaz; hepsi için boş bırak.'); countInput.focus(); return; }
     const source = currentSource();
     if (!source) {
-      setWarn(job.kind === 'post' ? 'Önce bir gönderi aç. Adres çubuğunda /p/ veya /reel/ görünmeli.' : 'Kimin listesi? Kullanıcı adını yaz veya o kişinin profilini aç.');
+      setWarn(onPost(job.kind) ? 'Önce bir gönderi aç. Adres çubuğunda /p/ veya /reel/ görünmeli.' : 'Kimin listesi? Kullanıcı adını yaz veya o kişinin profilini aç.');
       return;
     }
     const sameJob = job.key === source.key;
-    if (source.kind !== 'post' && currentProfile() === source.key && !(sameJob && job.started) && readRelation(window, source.key) !== 'accepted'
+    if (!onPost(source.kind) && currentProfile() === source.key && !(sameJob && job.started) && readRelation(window, source.key) !== 'accepted'
       && isPrivatePage(window)) {
       setWarn('Bu profil gizli. Takip isteğin kabul edilmeden takipçileri ve takip ettikleri görünmez.');
       return;
@@ -321,7 +339,7 @@
     if (recentlyLimited() && !confirm('Instagram kısa süre önce sınır koydu. Şimdi denemek kısıtlamayı uzatabilir. Yine de başlatılsın mı?')) return;
     if (!sameJob) job = jobs[source.kind] = newJob(source);
     const before = job.people.size;
-    const target = before + (count === Infinity && job.kind !== 'post' ? FOLLOWER_LIMIT : count);
+    const target = before + (count === Infinity && !onPost(job.kind) ? FOLLOWER_LIMIT : count);
     job.target = target;
     takeExtra();
     setWarn('');
@@ -329,7 +347,7 @@
     render();
     let problem = '';
     try {
-      if (job.kind !== 'post') await collectFriends(target); else await collect(target);
+      if (job.kind === 'likers') await collectLikers(); else if (job.kind === 'post') await collect(target); else await collectFriends(target);
     } catch (error) {
       if (!stopped) problem = error instanceof StopError ? error.message : `${error.message} Biraz bekleyip tekrar dene.`;
       if (error instanceof StopError) { try { localStorage.setItem(LIMITED_KEY, String(Date.now())); } catch { /* depolama kapalı */ } }
@@ -339,7 +357,7 @@
     }
     if (destroyed) return;
     const added = job.people.size - before;
-    setStatus(stopped ? 'Durduruldu' : problem ? 'Yarıda kaldı' : hasMore() ? `${added} kişi eklendi, devamı var` : job.kind !== 'post' ? 'Liste sonuna kadar okundu' : 'Bütün yorumlar okundu');
+    setStatus(stopped ? 'Durduruldu' : problem ? 'Yarıda kaldı' : hasMore() ? `${added} kişi eklendi, devamı var` : job.kind === 'likers' ? 'Gelen beğenenlerin hepsi listede' : job.kind !== 'post' ? 'Liste sonuna kadar okundu' : 'Bütün yorumlar okundu');
     setWarn(problem);
     render();
   }
@@ -626,7 +644,7 @@
   /* ---------- panel ---------- */
   const CSS = `
   #${ID}, #${ID} * { box-sizing: border-box; }
-  #${ID} { position: fixed; left: 16px; bottom: 16px; width: 380px; max-width: calc(100vw - 24px); max-height: calc(100vh - 32px); z-index: 2147483647;
+  #${ID} { position: fixed; left: 16px; bottom: 16px; width: 440px; max-width: calc(100vw - 24px); max-height: calc(100vh - 32px); z-index: 2147483647;
     display: flex; flex-direction: column; background: #161513; color: #f7f4ef; border: 1px solid rgba(247,244,239,.10); border-radius: 14px;
     box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3); color-scheme: dark; pointer-events: auto; text-align: left;
     font: 13px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
@@ -675,7 +693,7 @@
   #${ID} .cr-text { color: #9a948a; font-size: 12px; }
   #${ID} .cr-tag { flex: none; color: #9a948a; font-size: 11px; }
   #${ID} .cr-person > .cr-link { flex: none; font-size: 11px; }
-  #${ID} .cr-tabs { display: flex; gap: 4px; padding: 3px; background: #201e1a; border-radius: 9px; }
+  #${ID} .cr-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: #201e1a; border-radius: 9px; }
   #${ID} .cr-tab { flex: 1 1 auto; height: 28px; padding: 0 4px; border: 0; border-radius: 7px; background: transparent; color: #9a948a; cursor: pointer; font-size: 12px; font-weight: 500; white-space: nowrap; }
   #${ID} .cr-tab:disabled { opacity: .4; cursor: not-allowed; }
   #${ID} .cr-tab[aria-pressed="true"] { background: #39352e; color: #f7f4ef; }
@@ -739,7 +757,7 @@
     const bar = el('div', 'cr-tabs');
     return [bar, names.map((name) => { const b = button('cr-tab', ''); b.onclick = () => onPick(name); bar.append(b); return [name, b]; })];
   };
-  const [modeTabs, modeButtons] = makeTabs(['post', 'followers', 'following', 'requests'], (name) => {
+  const [modeTabs, modeButtons] = makeTabs(['post', 'likers', 'followers', 'following', 'requests'], (name) => {
     if (name === mode) return;
     mode = name;
     if (jobs[name] && !running) {
@@ -875,26 +893,27 @@
     const canContinue = hasMore();
     const source = currentSource();
     const samePost = job.started && job.key === source?.key;
-    const friends = job.kind !== 'post', onRequests = mode === 'requests';
-    sourceText.textContent = onRequests ? 'Gönderdiğin takip istekleri' : friends ? (source ? `Kaynak: @${source.key} ${job.kind === 'followers' ? 'takipçileri' : 'takip ettikleri'}` : 'Kullanıcı adı yaz veya profil aç') : source ? 'Kaynak: bu gönderinin yorumcuları' : 'Bir gönderi aç';
+    const friends = !onPost(job.kind), likers = job.kind === 'likers', onRequests = mode === 'requests';
+    sourceText.textContent = onRequests ? 'Gönderdiğin takip istekleri' : friends ? (source ? `Kaynak: @${source.key} ${job.kind === 'followers' ? 'takipçileri' : 'takip ettikleri'}` : 'Kullanıcı adı yaz veya profil aç') : source ? `Kaynak: bu gönderi${likers ? 'yi beğenenler' : 'nin yorumcuları'}` : 'Bir gönderi aç';
     countLabel.textContent = friends ? `Kaç kişi toplansın? (boş = ${FOLLOWER_LIMIT})` : 'Kaç kişi toplansın? (boş = hepsi)';
     countInput.placeholder = friends ? String(FOLLOWER_LIMIT) : 'hepsi';
     countRow.hidden = countText.hidden = onRequests;
     hint.hidden = onRequests || all.length > 0;   // liste gelince yer açılsın
     targetRow.hidden = onRequests || !friends;
-    repliesLabel.hidden = onRequests || friends;
+    repliesLabel.hidden = onRequests || friends || likers;
     startBtn.hidden = onRequests;
     runRow.hidden = onRequests && !running && !working;
     progress.hidden = onRequests || !job.started;
     progress.textContent = friends
       ? `@${job.key}: ${job.people.size} ${job.kind === 'followers' ? 'takipçi' : 'takip edilen kişi'} listelendi.` + (job.limited ? ' Instagram bu listenin yalnız bir bölümünü gösteriyor.' : '')
+      : likers ? `Instagram ${job.received} beğenen verdi` + (job.limited ? `, gönderide ${job.total} beğeni var. Kalanını göstermiyor; burada olmayan biri de beğenmiş olabilir.` : '. Çok beğenilen gönderilerde liste eksik olabilir.')
       : `${job.seenComments.size} yorum okundu` + (job.total ? ` (gönderide yanıtlarla birlikte ${job.total} yorum var).` : '.')
       + (running && !job.needScroll ? ' Okuma arka planda sürüyor: sayfadaki liste kaymaz, yeni kişiler bu panele eklenir.' : '');
     startBtn.disabled = running || working || (samePost && !canContinue);
     startBtn.textContent = running ? 'Toplanıyor…' : samePost && canContinue ? 'Devam et' : 'Başlat';
     stopBtn.disabled = !running && !working;
     countInput.disabled = repliesInput.disabled = targetInput.disabled = running;
-    const modeLabels = { post: 'Yorumcular', followers: 'Takipçiler', following: 'Takip ettikleri', requests: `İsteklerim (${requests.size})` };
+    const modeLabels = { post: 'Yorumcular', likers: 'Beğenenler', followers: 'Takipçiler', following: 'Takip ettikleri', requests: `İsteklerim (${requests.size})` };
     for (const [name, b] of modeButtons) {
       b.textContent = modeLabels[name];
       b.setAttribute('aria-pressed', String(mode === name));
