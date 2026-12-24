@@ -63,5 +63,22 @@
       "Profilin sonuna gelince kendiliğinden durur",
       "İlerleme çubuğu, Başlat / Durdur düğmeleri, sürüklenebilir panel"
     ]
+  },
+  {
+    "id": "commenters",
+    "name": "Yorumcu İnceleme",
+    "version": "1.0.0",
+    "file": "tools/commenters/commenters.js",
+    "summary": "Bir gönderiye yorum yapanlardan açık profilleri listeler; seçtiklerini grup grup sekmede açar.",
+    "features": [
+      "Panelde \"Kaç kişi toplansın?\" alanı (varsayılan 100, boşsa hepsi), kaldığı yerden devam etme",
+      "Ekranda görünmeyen yorumları da okur; gerekirse yorum listesini kendisi kaydırır",
+      "Gizli profilleri eler",
+      "Yanıt yazanları da ekleme seçeneği",
+      "Seçilen profilleri 5'er 5'er sekmede açma (sayı değiştirilebilir)",
+      "Daha önce açılan profilleri gizleme veya tek tıkla yeniden seçme; kayıt yalnız tarayıcıda durur",
+      "Hız sınırı veya uyarı gelince kendiliğinden durur",
+      "Takip, beğeni, yorum veya mesaj göndermez"
+    ]
   }
 ]

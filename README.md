@@ -23,6 +23,7 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 | Otomatik Beğenme (molalı) | 1.1.0 | [tools/autolike/autolike.js](tools/autolike/autolike.js) |
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
+| Yorumcu İnceleme | 1.0.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -85,6 +86,24 @@ Birinin profilinde gönderileri yan yana geçerek beğenir.
 - Yalnızca gönderinin kalbine basar; yorum kalplerini ve çoklu fotoğraf okunu karıştırmaz.
 - Her beğeniyi doğrular. Profilin sonuna gelince kendiliğinden durur.
 - Beğeniler arasında 2-3 sn rastgele bekleme. **Durdur** ile istediğin an durdurabilirsin.
+
+### Yorumcu İnceleme
+
+Bir gönderiye yorum yapanlardan açık (gizli olmayan) profilleri listeler; seçtiklerini grup grup sekmede açar.
+
+1. Gönderiyi aç; adres çubuğunda `/p/` veya `/reel/` görünsün.
+2. Kodu konsola yapıştır. Sol altta panel açılır.
+3. **Kaç kişi toplansın?** alanına sayıyı yaz (varsayılan 100, boş bırakırsan hepsi) ve **Başlat**'a bas. Daha fazlası için **Devam et**.
+4. İstemediğin kişilerin işaretini kaldır, **Sıradaki 5 profili aç**'a bas.
+
+- Tarayıcı izin vermeden tek tıkla yalnız bir sekme açar. Hepsi birden açılsın istersen adres çubuğunun solundaki simgeden **Site ayarları > Pop-up'lar ve yönlendirmeler > İzin ver** yolunu izle.
+- İzin vermek istemezsen `Ctrl` basılıyken listedeki adlara tıkla; her tıklama bir profili arka sekmede açar.
+- Ekranda görünmeyen yorumları da sayfa sayfa okur. Instagram devamını vermezse yorum listesini kendisi aşağı kaydırır; bu sırada gönderiyi açık ve sekmeyi önde tut.
+- Yanıt yazanları da ekleme seçeneği (daha çok istek gönderir).
+- Gizli profilleri eler. Gizlilik bilgisi yorumlarla gelmezse profilleri 4-7 sn arayla tek tek kontrol eder.
+- Daha önce açılan profilleri gizler. Yeniden açmak istersen **Açılanları da seç**'e bas. Bu kayıt yalnız tarayıcıda durur, **Açtıklarımı unut** ile silinir.
+- Instagram sınır koyar veya uyarı verirse hemen durur.
+- Takip, beğeni, yorum veya mesaj göndermez. Kişi listesi sayfa kapanınca silinir, dışarı gönderilmez.
 
 ## Uyarı
 
