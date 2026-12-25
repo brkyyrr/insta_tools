@@ -30,14 +30,13 @@
   .guide { display:block; margin-top:16px; }
   .guide.start { margin:0 0 10px; }
   .guide img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:10px; }
-  .news { margin:0 0 28px; padding:16px 18px; background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:12px; }
-  .news h2 { margin:0 0 8px; font-size:17px; }
-  .news ul { list-style:none; margin:0; padding:0; }
-  .news li { padding:8px 0; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
-  .news li:first-child { border-top:0; }
-  .news li b, .news li a { color:var(--text); }
-  .news small { display:block; font-size:12px; }
-  .news p { margin:8px 0 0; color:var(--muted); font-size:13px; }
+  .news { margin-top:16px; padding:12px 14px; border-left:3px solid var(--accent); border-radius:8px; background:var(--bg); color:var(--muted); font-size:14px; }
+  .news h3 { margin:0 0 4px; font-size:14px; color:var(--text); }
+  .tool .news ul { list-style:none; margin:0; padding:0; }
+  .news li { padding:4px 0; }
+  .news b { color:var(--text); }
+  .news small { margin-left:6px; font-size:12px; }
+  .news summary { margin-top:4px; cursor:pointer; font-size:13px; }
   .tag { margin-left:8px; padding:2px 8px; border-radius:99px; background:var(--accent); color:#161513; font-size:11px; font-weight:600; vertical-align:middle; }
   .tool { scroll-margin-top:16px; }
   .status { min-height:1em; margin-top:10px; font-size:13px; color:var(--muted); }
@@ -50,7 +49,6 @@
 <main>
   <h1>insta_tools</h1>
   <p class="lead">Tarayıcı konsolunda çalışan Instagram araçları. Kopyala, instagram.com'da konsola yapıştır.</p>
-  <section class="news" id="news" hidden></section>
   <ol class="steps">
     <li>Bilgisayarda <b>instagram.com</b> adresini aç ve giriş yap.</li>
     <li>Aşağıdan aracın <b>Kopyala</b> düğmesine bas.</li>
@@ -74,16 +72,12 @@
     box.innerHTML = '<p class="lead">Araç listesi yüklenemedi. GitHub\'daki dosyalardan kopyalayabilirsin.</p>';
     return;
   }
-  // Yenilikler: her aracın tools.json'daki "news" kayıtları, en yenisi üstte
-  const NEW_DAYS = 14;
+  // Yenilikler: aracın tools.json'daki "news" kayıtları, en yeni sürüm üstte. İlk üçü açık durur, eskiler katlanır.
+  const NEW_DAYS = 14, SHOWN = 3;
   const day = (d) => new Date(d + "T12:00");
   const isNew = (n) => Date.now() - day(n.date) < NEW_DAYS * 864e5;
-  const news = tools.flatMap((t) => (t.news || []).map((n) => ({ ...n, tool: t }))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-  if (news.length) {
-    const panel = document.getElementById("news");
-    panel.innerHTML = `<h2>Yenilikler</h2><ul>${news.map((n) => `<li><small>${esc(day(n.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }))}</small><a href="#${esc(n.tool.id)}"><b>${esc(n.tool.name)} v${esc(n.version)}</b></a>: ${esc(n.text)}</li>`).join("")}</ul><p>Yeni sürümü almak için kodu yeniden kopyala.</p>`;
-    panel.hidden = false;
-  }
+  const newsList = (items) => `<ul>${items.map((n) => `<li><b>v${esc(n.version)}</b><small>${esc(day(n.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }))}</small><br>${esc(n.text)}</li>`).join("")}</ul>`;
+  const newsBox = (news = []) => news.length ? `<div class="news"><h3>Yenilikler</h3>${newsList(news.slice(0, SHOWN))}${news.length > SHOWN ? `<details><summary>Önceki sürümler</summary>${newsList(news.slice(SHOWN))}</details>` : ""}</div>` : "";
 
   box.innerHTML = tools.map((t) => `
     <section class="tool" id="${esc(t.id)}">
@@ -98,6 +92,7 @@
         </div>
       </div>
       <ul>${(t.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+      ${newsBox(t.news)}
       <div class="status" aria-live="polite"></div>
       ${(t.guide || []).map((g) => `<a class="guide" href="${esc(g.src)}" target="_blank" rel="noopener"><img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy"></a>`).join("")}
     </section>`).join("");

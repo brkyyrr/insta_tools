@@ -5,16 +5,6 @@ Tarayıcı konsolunda (F12) çalışan Instagram araçları. Kurulum gerekmez: k
 **Kolay kopyalama sayfası:** https://brkyyrr.github.io/insta_tools/
 Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 
-## Yenilikler
-
-- **25 Aralık 2026 · Takip Etmeyenler + Engelle 2.6.0:** Takipten çıkanlar sekmesi: önceki taramada seni takip edip artık etmeyenleri ayrıca listeler, seçtiklerini engeller.
-- **24 Aralık 2026 · Takip Etmeyenler + Engelle 2.5.2:** Engelleme listedeki sırayla ilerler; Instagram sınır koyarsa hemen durur ve nedenini yazar.
-- **24 Aralık 2026 · Yorumcu ve Takipçi İnceleme 1.3.0:** Beğenenler sekmesi: açık gönderiyi beğenenleri listeler.
-- **24 Aralık 2026 · Yorumcu ve Takipçi İnceleme 1.2.0:** Takipçiler, Takip ettikleri ve İsteklerim sekmeleri.
-- **18 Aralık 2026 · Reels İstatistikleri 2.0.2:** Panelin üst bölümü daha okunur.
-
-Yeni sürümü almak için kodu kopyalama sayfasından yeniden kopyala.
-
 ## Nasıl kullanılır
 
 ![Başlangıç: kodu kopyala, konsola yapıştır, panel açılır](docs/img/baslangic.webp)
@@ -74,6 +64,11 @@ Notlar:
 
 Tarama ve takip bırakma bölümü [instagram.cobanov.dev](https://instagram.cobanov.dev) aracının koduna dayanır; engelleme özelliği sonradan eklendi.
 
+**Yenilikler**
+
+- **2.6.0** (25 Aralık 2026): Takipten çıkanlar sekmesi: önceki taramada seni takip edip artık etmeyenleri ayrıca listeler, seçtiklerini engeller.
+- **2.5.2** (24 Aralık 2026): Engelleme listedeki sırayla ilerler; Instagram sınır koyarsa hemen durur ve nedenini yazar.
+
 ### Otomatik Beğenme (molalı)
 
 Ana sayfada aşağı kaydırarak gönderileri beğenir. 30 beğeniden sonra 3 dakika mola verir, sonra 30 beğeni daha yapar.
@@ -104,6 +99,10 @@ Kendi Reels'lerinin "View insights" sayfalarını sırayla okur; izlenme, etkile
 - Sonuçlar bu tarayıcıda saklanır, dışarı veri gönderilmez. Hiçbir şeyi değiştirmez.
 
 Okuma için küçük bir pencere açılır; tarayıcı engellerse adres çubuğundan açılır pencerelere izin ver. Bu pencereyi kapatmak okumayı durdurur.
+
+**Yenilikler**
+
+- **2.0.2** (18 Aralık 2026): Panelin üst bölümü daha okunur.
 
 ### Profil Beğenme
 
@@ -167,6 +166,11 @@ Bir gönderiye yorum yapanları veya gönderiyi beğenenleri, bir profilin takip
 - Otomatik takip isteği Instagram kurallarına aykırıdır ve hesabın kısıtlanmasına en çok yol açan işlemlerden biridir.
 
 İstek listesi yalnız bu tarayıcıda durur; site verileri silinirse kaybolur. **Adresleri kopyala** ile yedek alabilirsin. Araç Türkçe ve İngilizce Instagram arayüzünü tanır.
+
+**Yenilikler**
+
+- **1.3.0** (24 Aralık 2026): Beğenenler sekmesi: açık gönderiyi beğenenleri listeler.
+- **1.2.0** (24 Aralık 2026): Takipçiler, Takip ettikleri ve İsteklerim sekmeleri.
 
 ## Uyarı
 
