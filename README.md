@@ -23,7 +23,7 @@ Görsellerdeki kişiler ve sayılar örnektir. Yakından bakmak için görsele t
 
 | Araç | Sürüm | Dosya |
 | --- | --- | --- |
-| Takip Etmeyenler + Engelle | 2.5.2 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
+| Takip Etmeyenler + Engelle | 2.6.0 | [tools/unfollower/unfollower.js](tools/unfollower/unfollower.js) |
 | Otomatik Beğenme (molalı) | 1.1.0 | [tools/autolike/autolike.js](tools/autolike/autolike.js) |
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
@@ -38,6 +38,7 @@ Seni geri takip etmeyenleri bulur; seçtiklerinin takibini bırakır veya onlar�
 - Önce takipçileri, sonra takip ettiklerini tarar; geri takip etmeyenler bulundukça listede belirir.
 - Seçilen kişilerin takibini bırakma.
 - Seçilen kişileri engelleme. Her engel Instagram'dan ayrıca doğrulanır.
+- **Takipten çıkanlar** sekmesi: önceki taramada seni takip edip artık etmeyenleri ayrıca listeler ve engelleyebilir.
 - Yarıda kalan taramaya kaldığı yerden devam etme.
 - Arama, filtreler (onaylı, gizli, profil resmi yok) ve kişi gizleme.
 - Kullanıcı adlarını panoya kopyalama.
@@ -46,7 +47,10 @@ Seni geri takip etmeyenleri bulur; seçtiklerinin takibini bırakır veya onlar�
 
 Notlar:
 
-- Liste "seni takipten çıkanları" değil, "seni geri takip etmeyenleri" gösterir.
+- **Takip etmeyenler** sekmesi seni şu anda geri takip etmeyenleri gösterir; önceden takip etmiş olanların yanında **Eskiden takipçindi** yazar.
+- **Takipten çıkanlar** iki taramanın takipçi listesini karşılaştırır. İlk tarama yalnız listeyi kaydeder; çıkanlar ikinci taramadan itibaren görünür. Senin takip etmediğin kişiler de bu listede yer alır.
+- Listedeki biri hesabını kapatmış veya sen onu çıkarmış da olabilirsin. Araç bu sekmeden engellemeden önce her kişiyi Instagram'a yeniden sorar; seni hâlâ takip edeni atlar.
+- Takipçi listesi yalnız bu tarayıcıda durur, dışarı gönderilmez. Site verilerini silersen kayıt sıfırlanır.
 - Engellemek kişiyi hem takip ettiklerinden hem takipçilerinden çıkarır. Engeller araçtan geri alınamaz; Instagram'da Ayarlar > Engellenenler bölümünden kaldırılır.
 - Instagram bir işlemi kısıtlarsa araç kendiliğinden durur. Tekrar denemeden önce birkaç saat bekle.
 

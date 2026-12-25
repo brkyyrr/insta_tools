@@ -2,16 +2,17 @@
   {
     "id": "unfollower",
     "name": "Takip Etmeyenler + Engelle",
-    "version": "2.5.2",
+    "version": "2.6.0",
     "file": "tools/unfollower/unfollower.js",
     "guide": [
       { "src": "docs/img/takip-etmeyenler.webp", "alt": "Takip Etmeyenler: taramayı başlat, kişileri seç, takibi bırak veya engelle" }
     ],
-    "summary": "Seni geri takip etmeyenleri bulur; seçtiklerinin takibini bırakır veya onları engeller.",
+    "summary": "Seni geri takip etmeyenleri ve önceki taramadan bu yana seni takipten çıkanları bulur; seçtiklerinin takibini bırakır veya onları engeller.",
     "features": [
       "Önce takipçileri, sonra takip ettiklerini tarar; geri takip etmeyenler bulundukça listede belirir",
       "Seçilen kişilerin takibini bırakma",
       "Seçilen kişileri engelleme (her engel ayrıca doğrulanır)",
+      "Takipten çıkanlar sekmesi: önceki taramada takipçin olup artık olmayanlar (ikinci taramadan itibaren)",
       "Yarıda kalan taramaya kaldığı yerden devam etme",
       "Arama, filtreler (onaylı, gizli, profil resmi yok) ve kişi gizleme",
       "Kullanıcı adlarını panoya kopyalama",
