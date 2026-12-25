@@ -5,6 +5,16 @@ Tarayıcı konsolunda (F12) çalışan Instagram araçları. Kurulum gerekmez: k
 **Kolay kopyalama sayfası:** https://brkyyrr.github.io/insta_tools/
 Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 
+## Yenilikler
+
+- **25 Aralık 2026 · Takip Etmeyenler + Engelle 2.6.0:** Takipten çıkanlar sekmesi: önceki taramada seni takip edip artık etmeyenleri ayrıca listeler, seçtiklerini engeller.
+- **24 Aralık 2026 · Takip Etmeyenler + Engelle 2.5.2:** Engelleme listedeki sırayla ilerler; Instagram sınır koyarsa hemen durur ve nedenini yazar.
+- **24 Aralık 2026 · Yorumcu ve Takipçi İnceleme 1.3.0:** Beğenenler sekmesi: açık gönderiyi beğenenleri listeler.
+- **24 Aralık 2026 · Yorumcu ve Takipçi İnceleme 1.2.0:** Takipçiler, Takip ettikleri ve İsteklerim sekmeleri.
+- **18 Aralık 2026 · Reels İstatistikleri 2.0.2:** Panelin üst bölümü daha okunur.
+
+Yeni sürümü almak için kodu kopyalama sayfasından yeniden kopyala.
+
 ## Nasıl kullanılır
 
 ![Başlangıç: kodu kopyala, konsola yapıştır, panel açılır](docs/img/baslangic.webp)
@@ -13,7 +23,7 @@ Her aracın yanında tek tıkla kopyalayan bir **Kopyala** düğmesi var.
 2. [Kopyalama sayfasından](https://brkyyrr.github.io/insta_tools/) aracın kodunu kopyala.
    Sayfayı açamıyorsan aracın dosyasını aç ve sağ üstteki **Copy raw file** düğmesine bas.
 3. `F12` ile geliştirici araçlarını aç ve **Console** sekmesine geç.
-4. Kodu yapıştır ve `Enter`'a bas. Sağ altta aracın paneli açılır.
+4. Kodu yapıştır ve `Enter`'a bas. Aracın paneli sayfanın köşesinde açılır.
 
 > Chrome ilk yapıştırmada uyarı verirse konsola `allow pasting` yazıp `Enter`'a bas, sonra kodu tekrar yapıştır.
 
@@ -53,6 +63,14 @@ Notlar:
 - Takipçi listesi yalnız bu tarayıcıda durur, dışarı gönderilmez. Site verilerini silersen kayıt sıfırlanır.
 - Engellemek kişiyi hem takip ettiklerinden hem takipçilerinden çıkarır. Engeller araçtan geri alınamaz; Instagram'da Ayarlar > Engellenenler bölümünden kaldırılır.
 - Instagram bir işlemi kısıtlarsa araç kendiliğinden durur. Tekrar denemeden önce birkaç saat bekle.
+
+**Takipten çıkanları görme**
+
+![Takipten çıkanlar: ilk taramayı yap, sonra yeniden tara, çıkanları seçip engelle](docs/img/takipten-cikanlar.webp)
+
+1. Bir tarama yap. Takipçi listen bu tarayıcıya kaydedilir.
+2. Birkaç gün sonra aynı tarayıcıda yeniden tara ve **Takipten çıkanlar** sekmesine geç.
+3. Kişileri seç, **Engelle**'ye bas.
 
 Tarama ve takip bırakma bölümü [instagram.cobanov.dev](https://instagram.cobanov.dev) aracının koduna dayanır; engelleme özelliği sonradan eklendi.
 

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Rehber görsellerinin şablonu. build.py her sayfayı görsele çevirir. -->
+<html lang="tr"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box} body{margin:0;width:990px;padding:30px;background:#161513;color:#f7f4ef;font:14.5px/1.42 "Segoe UI",system-ui,sans-serif}
+h1{margin:0;font-size:29px;line-height:1.3;display:flex;align-items:center;gap:10px} .dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#ffb04a,#f0508a,#8a3ffc)}
+.lead{margin:2px 0 20px 24px;font-size:16px;color:#9a948a} .cols{display:grid;grid-template-columns:repeat(3,294px);gap:24px}
+h2{margin:0 0 7px;font-size:19px;display:flex;align-items:center;gap:9px} h2 i{flex:none;width:30px;height:30px;border-radius:50%;background:#f0508a;color:#161513;display:grid;place-items:center;font:700 17px "Segoe UI"}
+p{margin:0;height:62px;color:#c9c3b8} b{color:#fff} iframe{display:block;border:0;transform-origin:0 0}
+.site{border:1px solid rgba(247,244,239,.14);border-radius:12px;padding:12px} .card{background:#201e1a;border:1px solid rgba(247,244,239,.14);border-radius:12px;padding:14px;margin-bottom:12px;color:#9a948a;font-size:12px}
+.card strong{display:block;color:#f7f4ef;font-size:14px;margin-bottom:4px} .btn{margin-top:10px;height:27px;border-radius:7px;background:#f0508a;color:#161513;display:grid;place-items:center;font-size:12px;font-weight:600} .on{outline:2px solid #ffcf5c;outline-offset:3px}
+.con{border:1px solid rgba(247,244,239,.14);border-radius:12px;overflow:hidden;background:#1f2126;font:12px Consolas,monospace;color:#f7f4ef} .con div{padding:9px 12px} .con .bar{background:#2a2c31;font:12px "Segoe UI";color:#aaa} .con u{color:#8ab4f8;margin:0 10px;font-weight:700} .con .on{outline-offset:-3px;border-radius:10px;padding:11px 12px}
+</style>
+<body><script>
+const G = {
+  'takip-etmeyenler': ['Takip Etmeyenler + Engelle', 'Seni geri takip etmeyenleri bulur', [
+    ['Taramayı başlat', 'Kendi hesabınla girişliyken bas. Tarama hesabında hiçbir şeyi değiştirmez.', 'unfollower', 'idle'],
+    ['Kişileri seç', 'Listeyi ara veya süz, istediklerini işaretle. Kalsın dediğini <b>Gizle</b>.', 'unfollower', 'pick'],
+    ['İşlemi seç', '<b>Takibi bırak</b> veya <b>Engelle</b>. Engel araçtan geri alınamaz.', 'unfollower', 'act']]],
+  'takipten-cikanlar': ['Takipten çıkanları gör', 'Takip Etmeyenler + Engelle · iki taramayı karşılaştırır', [
+    ['İlk taramayı yap', 'Araç takipçi listeni bu tarayıcıya kaydeder. Çıkanlar ikinci taramadan itibaren görünür.', 'unfollower', 'idle'],
+    ['Sonra yeniden tara', 'Birkaç gün sonra tekrar tara, <b>Takipten çıkanlar</b> sekmesine geç.', 'unfollower', 'lost'],
+    ['Seç ve engelle', 'Araç önce Instagram\'a yeniden sorar, seni hâlâ takip edeni atlar.', 'unfollower', 'lostpick']]],
+  'yorumcu-takipci': ['Yorumcu ve Takipçi İnceleme', 'Kişileri açık ve gizli diye ayırır, profillerini açar', [
+    ['Kaynağı seç', 'Gönderide <b>Yorumcular</b>, <b>Beğenenler</b>; profilde <b>Takipçiler</b>, <b>Takip ettikleri</b>.', 'commenters', 'start'],
+    ['Açık mı, gizli mi?', 'Liste ikiye ayrılır. İstemediğin kişilerin işaretini kaldır.', 'commenters', 'likers'],
+    ['Profilleri aç', 'Seçtiklerin grup grup yeni sekmede açılır.', 'commenters', 'open']]],
+  'takip-istekleri': ['Takip isteklerini yönet', 'Yorumcu ve Takipçi İnceleme · gizli hesaplar', [
+    ['Gizlileri seç', '<b>Gizli</b> bölümünde kişileri işaretle, <b>istek gönder</b>\'e bas.', 'commenters', 'private'],
+    ['Onayla', 'Adları kontrol et, bir kez daha bas. Günde en çok 20 istek gider.', 'commenters', 'confirm'],
+    ['Durumu izle, geri çek', '<b>Durumlara bak</b> kabul edenleri gösterir. Kabul etmeyeni <b>Geri çek</b>.', 'commenters', 'requests']]],
+  baslangic: ['Nasıl başlanır?', 'Bütün araçlar aynı üç adımla açılır', [
+    ['Kodu kopyala', 'Kopyalama sayfasında aracın yanındaki <b>Kopyala</b> düğmesine bas.', 'site'],
+    ['Konsola yapıştır', 'instagram.com açıkken <b>F12</b>\'ye bas, <b>Console</b> sekmesine yapıştır, <b>Enter</b>.', 'console'],
+    ['Panel açılır', 'Aracın paneli sayfanın köşesinde belirir. İşin bitince ✕ ile kapat.', 'unfollower', 'idle']]],
+};
+const [head, lead, steps] = G[location.search.slice(1)];
+const HEIGHT = 420, scaleOf = (tool) => 294 / (tool === 'unfollower' ? 396 : 452);
+const frame = (tool, scene) => { const h = Math.round(HEIGHT / scaleOf(tool)); return `<div class="slot"><iframe data-tool="${tool}" width="${tool === 'unfollower' ? 396 : 452}" height="${h}" style="transform:scale(${scaleOf(tool)})" src="panel.html?t=${tool}&s=${scene}&h=${h}"></iframe></div>`; };
+const EXTRA = { console: '<div class="con"><div class="bar">Elements<u>Console</u>Sources</div><div>&gt; allow pasting</div><div class="on">&gt; (() =&gt; { "use strict"; const ID = …</div></div><p style="margin-top:12px">Chrome uyarı verirse önce <b>allow pasting</b> yazıp Enter\'a bas.</p>', site: '' };
+(async () => {
+  const tools = await (await fetch('/tools.json')).json();
+  EXTRA.site = '<div class="site">' + tools.slice(0, 2).map((t, i) => `<div class="card"><strong>${t.name}</strong>${t.summary}<div class="btn${i ? '' : ' on'}">Kopyala</div></div>`).join('') + '</div>';
+  document.body.insertAdjacentHTML('beforeend', `<h1><span class="dot"></span>${head}</h1><div class="lead">${lead}</div><div class="cols">${steps.map(([t, p, tool, scene], i) => `<section><h2><i>${i + 1}</i>${t}</h2><p>${p}</p>${scene ? frame(tool, scene) : EXTRA[tool]}</section>`).join('')}</div>`);
+  let left = document.querySelectorAll('iframe').length;
+  addEventListener('message', (e) => {
+    const f = [...document.querySelectorAll('iframe')].find((x) => x.contentWindow === e.source); if (!f) return;
+    f.height = Math.min(f.height, Math.ceil(e.data.height)); f.parentElement.style.height = f.height * scaleOf(f.dataset.tool) + 'px';
+    if (!--left) document.title = 'hazir';
+  });
+})();
+</script></body></html>

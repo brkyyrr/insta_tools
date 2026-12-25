@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- Rehber görselindeki tek bir panel: aracın gerçek kodunu örnek kişiler ve sahte yanıtlarla çalıştırır. Instagram'a bağlanmaz. -->
+<html lang="tr"><meta charset="utf-8">
+<style>html,body{margin:0;background:#161513;overflow:hidden} .mark{position:fixed;z-index:2147483647;border:3px solid #ffcf5c;border-radius:12px;box-shadow:0 0 0 3px rgba(255,207,92,.35);pointer-events:none}
+.iu-toast{display:none!important} *{animation:none!important;transition:none!important}</style>
+<body><script>
+const [tool, scene, maxH] = [...new URLSearchParams(location.search).values()];
+const DAY = 864e5, NOW = Date.now(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const names = ['deniz.yolda', 'atlas_foto', 'kuzey.kamp', 'pati.gunlugu', 'nar.cicegi', 'dag.evi42', 'limon.agaci', 'mavi.kare', 'ada.mutfak', 'luna.cizim', 'ege.bisiklet', 'robot.atolye', 'gece.treni', 'kum.saati'];
+const texts = ['Harika bir manzara!', 'Bayıldım 😍', 'Ne zaman çekildi?', 'Çok iyi 👏', 'Harika olmuş', 'Süper', 'Nerede burası?', 'Burası neresi?', 'Işık çok güzel olmuş', 'Emeğine sağlık', 'Listeye ekledim', 'Çok güzel', 'Bravo', 'Muhteşem'];
+const title = (n) => n.split(/[._]/).map((w) => w[0].toLocaleUpperCase('tr') + w.slice(1)).join(' ');
+const user = (n, extra) => ({ pk: String(names.indexOf(n) + 1), username: n, full_name: title(n), profile_pic_url: 'https://example.invalid/' + n + '.jpg', is_verified: n === 'atlas_foto', is_private: tool === 'unfollower' ? ['limon.agaci', 'robot.atolye'].includes(n) : names.indexOf(n) > 6, ...extra });
+const avatar = (n) => { const h = names.indexOf(n) * 47 + 8; return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${h} 65% 62%)"/><stop offset="1" stop-color="hsl(${h + 55} 60% 45%)"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/><g fill="#fff" opacity=".9"><circle cx="20" cy="16" r="7"/><ellipse cx="20" cy="36" rx="13" ry="11"/></g></svg>`); };
+const store = {};
+window.demoStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+window.demoDoc = { cookie: 'ds_user_id=111; csrftoken=x' };
+const realFetch = window.fetch.bind(window);
+const following = ['dag.evi42', 'ege.bisiklet', 'gece.treni', 'kum.saati', 'limon.agaci', 'nar.cicegi', 'robot.atolye'];
+window.demoFetch = async (url) => {
+  const reply = (b) => new Response(JSON.stringify({ status: 'ok', ...b }));
+  if (url.includes('/likers/')) return reply({ users: names.map((n) => user(n)), user_count: 14 });
+  if (url.includes('/comments/')) return reply({ comment_count: 14, comments: names.map((n, i) => ({ pk: String(900 + i), text: texts[i], user: user(n) })) });
+  if (url.includes('/followers/')) return reply({ users: ['deniz.yolda', 'atlas_foto', 'kuzey.kamp'].map((n) => user(n)), has_more: false });
+  return reply({ users: following.map((n) => user(n)), has_more: false });
+};
+const $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
+const byText = (q, text) => all(q).find((n) => n.textContent.trim().startsWith(text));
+const click = async (node) => { node.click(); await wait(60); };
+let marks = [];
+const scenes = {
+  'unfollower:idle': async () => { marks = [['[data-action=scan]']]; },
+  'unfollower:pick': async () => { await click($('[data-action=scan]')); await wait(900); for (const n of ['ege.bisiklet', 'gece.treni', 'kum.saati']) await click($(`[data-select="${names.indexOf(n) + 1}"]`)); marks = [all('[data-select]').slice(1, 4)]; },
+  'unfollower:act': async () => { await scenes['unfollower:pick'](); marks = [['[data-action=block]'], ['[data-action=unfollow]']]; $('.iu-tabs').remove(); $('.iu-results-summary').remove(); },
+  'unfollower:lost': async () => { history5(); await click($('[data-action=scan]')); await wait(900); await click($('[data-view=lost]')); marks = [['[data-view=lost]']]; },
+  'unfollower:lostpick': async () => { history5(); await click($('[data-action=scan]')); await wait(900); await click($('[data-view=lost]')); for (const n of all('[data-select]').slice(0, 2).map((x) => x.dataset.select)) await click($(`[data-select="${n}"]`)); $('.iu-tabs').remove(); $('.iu-notice').remove(); marks = [all('[data-select]').slice(0, 2), ['[data-action=block]']]; },
+  'commenters:start': async () => { marks = [all('.cr-tab').slice(0, 4), [byText('.cr-btn--primary', 'Başlat')]]; },
+  'commenters:likers': async () => { await click(byText('.cr-tab', 'Beğenenler')); await click(byText('.cr-btn--primary', 'Başlat')); await wait(300); marks = [[byText('.cr-tab', 'Açık').parentElement]]; },
+  'commenters:open': async () => { await scenes['commenters:likers'](); $('.cr-tabs').remove(); byText('.cr-row', 'Kaç').remove(); marks = [[byText('.cr-btn--primary', 'Sıradaki')]]; },
+  'commenters:private': async () => { await click(byText('.cr-btn--primary', 'Başlat')); await wait(300); await click(byText('.cr-tab', 'Gizli')); for (const i of [0, 1, 2]) await click(all('.cr-list input')[i]); trim(); marks = [[byText('.cr-btn', 'Seçili 3')]]; },
+  'commenters:confirm': async () => { await scenes['commenters:private'](); await click(byText('.cr-btn', 'Seçili 3')); marks = [['.cr-warn'], [byText('.cr-btn', 'Onayla')]]; },
+  'commenters:requests': async () => { await click(byText('.cr-tab', 'İsteklerim')); marks = [[byText('.cr-link', 'Geri çek')], [byText('.cr-btn', 'Durumlara')]]; },
+};
+const trim = () => { all('.cr-tabs')[0].remove(); byText('.cr-row', 'Kaç').remove(); byText('.cr-check', 'Yanıt').remove(); };
+const history5 = () => { store.iu_followers_v1_111 = JSON.stringify({ savedAt: NOW - 5 * DAY, scans: 1, followers: ['deniz.yolda', 'atlas_foto', 'kuzey.kamp', 'ada.mutfak', 'gece.treni', 'luna.cizim', 'mavi.kare', 'pati.gunlugu'].map((n) => [String(names.indexOf(n) + 1), n]), lost: [] }); };
+const REQUESTS = [['mavi.kare', 9, 'waiting'], ['ada.mutfak', 7, 'accepted'], ['luna.cizim', 6, 'waiting'], ['ege.bisiklet', 2, 'waiting'], ['robot.atolye', 1, 'accepted']];
+(async () => {
+  store.iu_language = 'tr';
+  if (scene === 'requests') store['cr-requests'] = JSON.stringify(REQUESTS.map(([username, d, status]) => ({ username, status, sentAt: NOW - d * DAY - 1e6, checkedAt: 0 })));
+  if (scene.startsWith('lost')) history5();
+  let src = await (await realFetch(`/tools/${tool}/${tool}.js`)).text();
+  src = src.replace(/\blocation\.hostname\b/g, '"www.instagram.com"').replace(/\blocalStorage\b/g, 'demoStorage').replace(/\bdocument\.cookie\b/g, 'demoDoc.cookie').replace(/\bfetch\(/g, 'demoFetch(');
+  history.replaceState({}, '', '/p/DAbcdEFgh12/');
+  (0, eval)(src);
+  await wait(100);
+  const panel = tool === 'unfollower' ? $('.iu-panel') || $('[data-body]').parentElement : $('#cr-panel');
+  const css = document.createElement('style');
+  css.textContent = '.fit{position:fixed!important;left:6px!important;top:6px!important;right:auto!important;bottom:auto!important;margin:0!important;box-shadow:none!important;transform:none!important;opacity:1!important}';
+  document.head.append(css);
+  panel.classList.add('fit');
+  panel.style.setProperty('width', (tool === 'unfollower' ? 384 : 440) + 'px', 'important');
+  panel.style.setProperty('max-width', 'none', 'important');
+  panel.style.setProperty('max-height', (Number(maxH) - 12) + 'px', 'important');
+  await scenes[tool + ':' + scene]();
+  await wait(150);
+  for (const row of all('.iu-row, .cr-person')) { const img = row.querySelector('img'), n = row.querySelector('a').textContent.replace(/[@ ✓]/g, ''); if (img) { img.loading = 'eager'; img.removeAttribute('style'); img.src = avatar(n); } }
+  for (const sub of all('.iu-panel-sub, .iu-subtitle, .iu-brand-sub, .cr-sub')) sub.textContent = sub.textContent.replace(/^v[\d.]+ · /, '');   // sürüm yazılmasın ki görsel eskimesin
+  for (const walker = document.createTreeWalker(panel, 4); walker.nextNode();) walker.currentNode.data = walker.currentNode.data.replace(/v\d+\.\d+\.\d+ · /, '');
+  await wait(100);
+  for (const group of marks) {
+    const r = group.map((g) => (typeof g === 'string' ? $(g) : g).getBoundingClientRect());
+    const [l, t, x, b] = [Math.min(...r.map((q) => q.left)), Math.min(...r.map((q) => q.top)), Math.max(...r.map((q) => q.right)), Math.max(...r.map((q) => q.bottom))];
+    const m = document.createElement('div'); m.className = 'mark';
+    Object.assign(m.style, { left: l - 6 + 'px', top: t - 6 + 'px', width: x - l + 12 + 'px', height: b - t + 12 + 'px', boxSizing: 'border-box' });
+    document.body.append(m);
+  }
+  parent.postMessage({ scene, tool, height: panel.getBoundingClientRect().height + 12 }, '*');
+})().catch((e) => { document.body.insertAdjacentHTML('beforeend', '<pre style="color:red;font-size:16px;white-space:pre-wrap">HATA ' + scene + ' ' + e.stack + '</pre>'); });
+</script></body></html>

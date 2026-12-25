@@ -5,9 +5,14 @@
     "version": "2.6.0",
     "file": "tools/unfollower/unfollower.js",
     "guide": [
-      { "src": "docs/img/takip-etmeyenler.webp", "alt": "Takip Etmeyenler: taramayı başlat, kişileri seç, takibi bırak veya engelle" }
+      { "src": "docs/img/takip-etmeyenler.webp", "alt": "Takip Etmeyenler: taramayı başlat, kişileri seç, takibi bırak veya engelle" },
+      { "src": "docs/img/takipten-cikanlar.webp", "alt": "Takipten çıkanlar: ilk taramayı yap, sonra yeniden tara, çıkanları seçip engelle" }
     ],
     "summary": "Seni geri takip etmeyenleri ve önceki taramadan bu yana seni takipten çıkanları bulur; seçtiklerinin takibini bırakır veya onları engeller.",
+    "news": [
+      { "version": "2.6.0", "date": "2026-12-25", "text": "Takipten çıkanlar sekmesi: önceki taramada seni takip edip artık etmeyenleri ayrıca listeler, seçtiklerini engeller" },
+      { "version": "2.5.2", "date": "2026-12-24", "text": "Engelleme listedeki sırayla ilerler; Instagram sınır koyarsa hemen durur ve nedenini yazar" }
+    ],
     "features": [
       "Önce takipçileri, sonra takip ettiklerini tarar; geri takip etmeyenler bulundukça listede belirir",
       "Seçilen kişilerin takibini bırakma",
@@ -48,6 +53,9 @@
       { "src": "docs/img/reels-istatistikleri.webp", "alt": "Reels İstatistikleri: Reels'leri ekle, sayıyı yazıp başlat, tabloyu al" }
     ],
     "summary": "Kendi Reels'lerinin izlenme, etkileşim, kaydetme ve gönderme sayılarını toplar; tablo veya CSV olarak verir.",
+    "news": [
+      { "version": "2.0.2", "date": "2026-12-18", "text": "Panelin üst bölümü daha okunur" }
+    ],
     "features": [
       "İstediğin kadar Reels: sayı alanı boşsa hepsi, sayı yazarsan o kadarı okunur",
       "Profil sayfasındaki Reels'leri tek tıkla listeye ekleme; bağlantı yazmazsan sayfadakiler kullanılır",
@@ -87,6 +95,10 @@
       { "src": "docs/img/takip-istekleri.webp", "alt": "Takip istekleri: gizli hesapları seç, onayla, durumu izle ve geri çek" }
     ],
     "summary": "Bir gönderiye yorum yapanları veya gönderiyi beğenenleri, bir profilin takipçilerini veya takip ettiklerini açık ve gizli diye ayırır, seçtiklerini sekmede açar; gizli profillere giden takip isteklerini listede tutar.",
+    "news": [
+      { "version": "1.3.0", "date": "2026-12-24", "text": "Beğenenler sekmesi: açık gönderiyi beğenenleri listeler" },
+      { "version": "1.2.0", "date": "2026-12-24", "text": "Takipçiler, Takip ettikleri ve İsteklerim sekmeleri" }
+    ],
     "features": [
       "Yorumcular, Beğenenler, Takipçiler ve Takip ettikleri ayrı sekmelerde; aynı anda yalnız biri çalışır",
       "Panelde \"Kaç kişi toplansın?\" alanı (varsayılan 100), kaldığı yerden devam etme",
