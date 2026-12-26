@@ -1,4 +1,4 @@
-/* Pasif Hesaplar 1.0.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
+/* Pasif Hesaplar 1.0.1: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
    Kullanım: instagram.com'da giriş yapmışken bu kodu F12 > Console'a yapıştır, panelde Taramayı başlat'a bas.
    Tarama hesabında hiçbir şeyi değiştirmez. Takipten çıkma yalnız seçtiğin kişilere, sen onaylayınca çalışır.
    İlerleme yalnız bu tarayıcıda saklanır; sekmeyi kapatsan da kaldığı yerden devam eder. */
@@ -31,10 +31,13 @@
   const APP_ID = "936619743392459", ASBD_ID = "129477";
   const HEADERS = { "x-ig-app-id": APP_ID, "x-asbd-id": ASBD_ID, "x-requested-with": "XMLHttpRequest" };
   const UNFOLLOW_DOC_ID = "27789106940691111", UNFOLLOW_NAME = "usePolarisUnfollowMutation";
-  // Instagram'ın profil sayfasındaki gönderi sorgusu. Numara ve ek değişkenler önce sayfadan okunur; bulunmazsa bunlar kullanılır.
+  // Instagram'ın profil sayfasındaki gönderi ve profil sorguları. Numara ve ek değişkenler önce sayfadan okunur; bulunmazsa bunlar kullanılır.
   const POSTS_NAME = "PolarisProfilePostsQuery", POSTS_DOC_ID = "40778511785128035";
   const POSTS_FLAGS = { ProductTagIndicatorEnabled: true, LinksInMediaEnabled: true, MultiCaptionCarouselEnabled: false, ShortDramaEnabled: true, FeaturesViewCountEnabled: false,
     SEOIsCrawler: false, ThreadsStyleCommentsEnabled: false, ReelsRecoDebugOverlayEnabled: false, IsMobileWeb: false };
+  const PROFILE_NAME = "PolarisProfilePageContentQuery", PROFILE_DOC_ID = "29442174885450179";
+  const PROFILE_FLAGS = { CASB976ProfileEnabled: false, CannesGuardianExperienceEnabled: true, LegalReportEnabled: false, ProfileInformTreatmentBannerEnabled: false,
+    ProfileRingsGradientEnabled: true, RepostsConsumptionEnabled: false, ShortDramaEnabled: true, WebSchoolsEnabled: false };
   const LIMIT_TEXT = /rate.?limit|too many requests|wait a few minutes|try again later|birkaç dakika/i;
   const WARNING_TEXT = /feedback_required|checkpoint_required|challenge_required|action_blocked/i;
 
@@ -129,9 +132,11 @@
   }
   function limitError(kind, code) {
     save("until", Date.now() + COOLDOWN[kind]);
-    return new StopError(kind === "rate"
+    const error = new StopError(kind === "rate"
       ? `Instagram hız sınırı koydu, araç durdu. En az 1 saat bekle, sonra kaldığı yerden devam et. (${code})${requestNote()}`
       : `Instagram bir uyarı verdi, araç durdu. Instagram'ı açıp uyarıya bak ve en az 3 saat bekle. (${code})${requestNote()}`);
+    error.limit = true;
+    return error;
   }
   // Yanıtta sınır, uyarı veya oturum sorunu varsa durdurur. Hem okumada hem takipten çıkmada kullanılır.
   function assertAllowed(httpStatus, json, text) {
@@ -196,7 +201,7 @@
 
   // Son paylaşımı okur. Emin olunamayan her durum ReadError'dır; hesap pasif sayılmaz.
   async function readLastPost(user) {
-    const { docId, flags } = postsQuery();
+    const { docId, flags } = pageQuery(POSTS_NAME, POSTS_DOC_ID, POSTS_FLAGS);
     const data = await getJSON("/api/graphql", "gönderi tarihi", await graphqlRequest(POSTS_NAME, docId, {
       data: { count: POSTS_PER_CHECK, include_reel_media_seen_timestamp: true, include_relationship_info: true, latest_besties_reel_media: true, latest_reel_media: true },
       username: user.username, ...flags,
@@ -206,8 +211,16 @@
     if (!feed.edges.length) {
       await pause(T.profileDelay, `@${user.username} gönderi sayısı için bekleniyor:`);
       if (stopped) throw new StopError("Durduruldu");
-      const info = await getJSON(`/api/v1/users/${user.id}/info/`, "gönderi sayısı");   // boş yanıt "gönderi yok" demek olmayabilir; sayıyla doğrula
-      if (info.user?.media_count === 0) return { s: "none", c: Date.now() };
+      const profile = pageQuery(PROFILE_NAME, PROFILE_DOC_ID, PROFILE_FLAGS);
+      const info = await getJSON("/api/graphql", "gönderi sayısı", await graphqlRequest(PROFILE_NAME, profile.docId, { enable_integrity_filters: true, id: user.id, render_surface: "PROFILE", ...profile.flags }))
+        .catch((error) => {
+          // Kişi "Okunamadı"ya geçer; yoksa her Devam et'te sıra yine ona gelir ve araç hep aynı yerde durur.
+          if (error.limit) { results[user.id] = { s: "unread", c: Date.now(), r: "gönderi sayısı sorulurken sınır geldi" }; save("results", results); }
+          throw error;
+        });
+      const found = info.data?.user;
+      if (String(found?.pk || "") !== user.id || typeof found.media_count !== "number") throw new ReadError("gönderi sayısı gelmedi");   // boş yanıt "gönderi yok" demek olmayabilir; sayıyla doğrula
+      if (found.media_count === 0) return { s: "none", c: Date.now() };
       throw new ReadError("gönderisi var ama Instagram göstermedi");
     }
     const items = feed.edges.map((edge) => edge?.node);
@@ -259,12 +272,12 @@
     return webTokens;
   }
   const jazoest = (token) => "2" + [...token].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-  function postsQuery() {
+  function pageQuery(name, fallbackId, fallbackFlags) {
     try {
-      const { id, providedVariables } = window.require(POSTS_NAME + ".graphql").params;
-      if (/^\d+$/.test(id)) return { docId: id, flags: Object.fromEntries(Object.entries(providedVariables).map(([name, v]) => [name, v.get()])) };
+      const { id, providedVariables } = window.require(name + ".graphql").params;
+      if (/^\d+$/.test(id)) return { docId: id, flags: Object.fromEntries(Object.entries(providedVariables).map(([flag, v]) => [flag, v.get()])) };
     } catch { /* sorgu bu sayfada yüklü değil */ }
-    return { docId: POSTS_DOC_ID, flags: Object.fromEntries(Object.entries(POSTS_FLAGS).map(([name, on]) => [`__relay_internal__pv__Polaris${name}relayprovider`, on])) };
+    return { docId: fallbackId, flags: Object.fromEntries(Object.entries(fallbackFlags).map(([flag, on]) => [`__relay_internal__pv__Polaris${flag}relayprovider`, on])) };
   }
   async function graphqlRequest(name, docId, variables) {
     const csrf = getCookie("csrftoken"), tokens = await getWebTokens();
