@@ -123,13 +123,14 @@
     "id": "passive",
     "category": "Takip yönetimi",
     "name": "Pasif Hesaplar",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "file": "tools/passive/passive.js",
     "guide": [
       { "src": "docs/img/pasif-hesaplar.webp", "alt": "Pasif Hesaplar: tarihi seçip taramayı başlat, pasifleri seç, onaylayıp takipten çık" }
     ],
     "summary": "Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bulur; seçtiklerini takipten çıkar.",
     "news": [
+      { "version": "1.1.0", "date": "2026-12-26", "text": "Günlük 50 profil dolunca adet yazıp aynı gün devam edebilirsin" },
       { "version": "1.0.1", "date": "2026-12-26", "text": "Gönderisi olmayan hesaplarda hız sınırına takılıp aynı yerde durma sorunu giderildi" },
       { "version": "1.0.0", "date": "2026-12-26", "text": "Yeni araç: takip ettiklerinden uzun süredir paylaşım yapmayanları bulur" }
     ],
@@ -141,6 +142,7 @@
       "Koru: istediğin kişiler pasif listesinden çıkar, takipten çıkarılmaz",
       "Takipten çıkma yalnız seçtiklerine, ikinci onaydan sonra",
       "Günde en çok 50 profile bakar ve en çok 50 kişiyi çıkarır; ertesi gün kaldığı yerden devam eder",
+      "Günlük sınır dolunca kaç profile daha bakılacağını yazıp aynı gün sürdürme",
       "Eksikleri ekle: Instagram takip listesini eksik verdiyse yalnız eksik kalanları ekler",
       "Hız sınırı veya uyarı gelince durur, sınırın hangi istekte geldiğini yazar; istersen Yine de başlat"
     ]

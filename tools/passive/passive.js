@@ -1,4 +1,4 @@
-/* Pasif Hesaplar 1.0.1: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
+/* Pasif Hesaplar 1.1.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
    Kullanım: instagram.com'da giriş yapmışken bu kodu F12 > Console'a yapıştır, panelde Taramayı başlat'a bas.
    Tarama hesabında hiçbir şeyi değiştirmez. Takipten çıkma yalnız seçtiğin kişilere, sen onaylayınca çalışır.
    İlerleme yalnız bu tarayıcıda saklanır; sekmeyi kapatsan da kaldığı yerden devam eder. */
@@ -8,8 +8,9 @@
   /* ---------- ayarlar ---------- */
   const DEFAULT_CUTOFF = "2026-11-01";     // son paylaşımı bu tarihten önce olan hesap pasif sayılır (panelden değişir)
   const TEST_LIMIT = 0;                    // deneme için: 10 yazılırsa yalnız listedeki ilk 10 profile bakılır; 0 = kapalı
-  const DAILY_SCAN_LIMIT = 50;             // bir günde en çok kaç profile bakılsın
+  const DAILY_SCAN_LIMIT = 50;             // bir günde en çok kaç profile bakılsın (dolunca panelden o günlük artırılabilir)
   const DAILY_UNFOLLOW_LIMIT = 50;         // bir günde en çok kaç kişi takipten çıkarılsın
+  const MAX_MORE = 500;                    // panelden bir seferde en çok bu kadar eklenebilir
   const T = {
     listDelay: [1500, 3300],               // takip listesi sayfaları arası
     listBreakEvery: 7, listBreak: [10000, 15000],
@@ -66,6 +67,9 @@
   const today = () => new Date().toDateString();
   const countToday = (name) => { const c = load(name, null); return c?.day === today() ? Number(c.n) || 0 : 0; };
   const addToday = (name) => save(name, { day: today(), n: countToday(name) + 1 });
+
+  // Kullanıcı sınır dolunca adet yazıp devam ederse o günün sınırı yükselir; ertesi gün yine DAILY_SCAN_LIMIT olur.
+  const scanLimit = () => { const more = load("more", null); return more?.day === today() ? Math.max(DAILY_SCAN_LIMIT, Number(more.n) || 0) : DAILY_SCAN_LIMIT; };
 
   /* ---------- durum ---------- */
   const avatars = new Map();               // resim adresleri kısa ömürlü ve uzun; yalnız bu oturumda tutulur
@@ -237,7 +241,7 @@
     const queue = inScope().filter((u) => !results[u.id]);
     let done = 0, unread = 0;
     for (const user of queue) {
-      if (countToday("scans") >= DAILY_SCAN_LIMIT) { warning = `Bugünlük sınıra ulaşıldı (${DAILY_SCAN_LIMIT} profil). İlerleme kaydedildi, yarın Devam et'e bas.`; return; }
+      if (countToday("scans") >= scanLimit()) { warning = `Bugünlük sınıra ulaşıldı (${scanLimit()} profil). İlerleme kaydedildi; yarın Devam et'e bas veya aşağıya adet yazıp bugün sürdür.`; return; }
       if (done) await pause(done % T.profileBreakEvery === 0 ? T.profileBreak : T.profileDelay, done % T.profileBreakEvery === 0 ? "Mola:" : "Sıradaki profil:");
       if (stopped) return;
       setStatus(`@${user.username} okunuyor`);
@@ -453,6 +457,17 @@
   });
   forceBtn.style.flex = "none";
   forceBtn.title = "Bekleme süresini atlar. Sınır sürüyorsa Instagram kısıtlamayı uzatabilir";
+  const moreInput = el("input", "ph-input"); moreInput.type = "number"; moreInput.id = "ph-more"; moreInput.min = "1"; moreInput.max = String(MAX_MORE); moreInput.step = "1"; moreInput.value = String(DAILY_SCAN_LIMIT); moreInput.style.width = "76px";
+  const moreLabel = el("label", "ph-grow", "Bugün kaç profile daha bakılsın?"); moreLabel.htmlFor = "ph-more";
+  const moreBtn = button("ph-btn", "Bak", () => {
+    const n = Number(moreInput.value);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_MORE) { warning = `Adet 1 ile ${MAX_MORE} arasında bir tam sayı olmalı.`; render(); moreInput.focus(); return; }
+    save("more", { day: today(), n: countToday("scans") + n });
+    startScan();
+  });
+  moreBtn.title = "Art arda çok profile bakmak Instagram'ın hız sınırına takılma ihtimalini artırır";
+  moreInput.onkeydown = (e) => { if (e.key === "Enter") moreBtn.click(); };
+  const moreRow = row(moreLabel, moreInput, moreBtn);
   const tabBar = el("div", "ph-tabs");
   const TABS = { passive: "Pasif", none: "Gönderisi yok", unread: "Okunamadı", keep: "Korunan", ...(TEST_LIMIT ? { active: "Aktif" } : {}) };
   const tabButtons = Object.keys(TABS).map((name) => { const b = button("ph-tab", "", () => { tab = name; confirming = false; listBox.scrollTop = 0; render(); }); tabBar.append(b); return [name, b]; });
@@ -480,7 +495,7 @@
   refreshBtn.title = "Takip listeni yeniden okur, eksik kalanları ekler; bakılan profiller silinmez";
   const top = el("div", "ph-top");
   const filterRow = row(searchInput, selectBtn, retryBtn);
-  top.append(row(dateLabel, dateInput), row(scanBtn, stopBtn), bar, row(countText, refreshBtn, resetBtn), statusText, row(warnText, forceBtn), tabBar, filterRow);
+  top.append(row(dateLabel, dateInput), row(scanBtn, stopBtn), bar, row(countText, refreshBtn, resetBtn), statusText, row(warnText, forceBtn), moreRow, tabBar, filterRow);
   countText.classList.add("ph-grow"); warnText.classList.add("ph-grow");
   const listBox = el("div", "ph-list");
   const foot = el("footer", "ph-foot");
@@ -567,6 +582,7 @@
     warnText.textContent = notes.filter(Boolean).join("\n");
     warnText.hidden = !warnText.textContent;
     forceBtn.hidden = Boolean(running) || !warning || Number(load("until", 0)) <= Date.now();
+    moreRow.hidden = Boolean(running) || !forceBtn.hidden || !total || complete || countToday("scans") < scanLimit();
     warnText.parentElement.hidden = warnText.hidden && forceBtn.hidden;
     tabBar.hidden = filterRow.hidden = listBox.hidden = !done;
     for (const [name, b] of tabButtons) { b.textContent = `${TABS[name]} (${g[name].length})`; b.setAttribute("aria-pressed", String(tab === name)); }
