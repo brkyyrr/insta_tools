@@ -1,4 +1,4 @@
-/* Pasif Hesaplar 1.1.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
+/* Pasif Hesaplar 1.1.1: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
    Kullanım: instagram.com'da giriş yapmışken bu kodu F12 > Console'a yapıştır, panelde Taramayı başlat'a bas.
    Tarama hesabında hiçbir şeyi değiştirmez. Takipten çıkma yalnız seçtiğin kişilere, sen onaylayınca çalışır.
    İlerleme yalnız bu tarayıcıda saklanır; sekmeyi kapatsan da kaldığı yerden devam eder. */
@@ -72,7 +72,7 @@
   const scanLimit = () => { const more = load("more", null); return more?.day === today() ? Math.max(DAILY_SCAN_LIMIT, Number(more.n) || 0) : DAILY_SCAN_LIMIT; };
 
   /* ---------- durum ---------- */
-  const avatars = new Map();               // resim adresleri kısa ömürlü ve uzun; yalnız bu oturumda tutulur
+  const avatars = new Map(Object.entries(load("pics", {})));   // kimlik -> resim adresi; adresler birkaç günde geçersizleşir, liste okundukça ve profile bakıldıkça yenilenir
   const selected = new Set();
   let tab = "passive", search = "", running = "", stopped = false, destroyed = false, confirming = false;
   let lastKind = "scan", status = "Hazır", warning = "", log = null, wake = null, request = null, webTokens = null;
@@ -106,6 +106,12 @@
     return list.users.filter((u) => ids.includes(u.id));
   }
   const listReady = () => list.done || Boolean(TEST_LIMIT && !list.refresh && list.users.length >= TEST_LIMIT);
+  // Adresler uzun olduğu için yalnız listede görünenlerinki saklanır. Resim ilerlemeden önemsizdir; yer yoksa sessizce vazgeçilir.
+  function savePics() {
+    const shown = list.users.filter((u) => avatars.get(u.id) && !["pending", "active"].includes(classify(u)));
+    try { localStorage.setItem(key("pics"), JSON.stringify(Object.fromEntries(shown.map((u) => [u.id, avatars.get(u.id)])))); } catch { /* resimsiz de çalışır */ }
+  }
+  const setPic = (id, url) => { if (/^https:/.test(url || "")) avatars.set(id, url); };
   const canSelect = (name) => name === "passive" || name === "none";
   const matches = (user) => !search || `${user.username} ${user.fullName}`.toLocaleLowerCase("tr").includes(search);
   const visible = (g) => g[tab].filter(matches);
@@ -184,7 +190,7 @@
       for (const raw of data.users) {
         const id = String(raw.pk || raw.pk_id || raw.id || ""), username = String(raw.username || "");
         if (!/^\d+$/.test(id) || !/^[A-Za-z0-9._]{1,30}$/.test(username)) continue;
-        avatars.set(id, String(raw.profile_pic_url || ""));
+        setPic(id, raw.profile_pic_url);
         if (known.has(id)) continue;
         known.add(id);
         list.users.push({ id, username, fullName: String(raw.full_name || ""), isPrivate: Boolean(raw.is_private) });
@@ -198,6 +204,7 @@
       if (list.done) delete list.refresh;
       page += 1;
       save("list", list);
+      savePics();
       render();
     }
     if (page && !stopped) await pause(T.profileBreak, "Liste tamam, profillere geçmeden mola:");
@@ -224,12 +231,14 @@
         });
       const found = info.data?.user;
       if (String(found?.pk || "") !== user.id || typeof found.media_count !== "number") throw new ReadError("gönderi sayısı gelmedi");   // boş yanıt "gönderi yok" demek olmayabilir; sayıyla doğrula
+      setPic(user.id, found.profile_pic_url);
       if (found.media_count === 0) return { s: "none", c: Date.now() };
       throw new ReadError("gönderisi var ama Instagram göstermedi");
     }
     const items = feed.edges.map((edge) => edge?.node);
     // Sorgu kullanıcı adıyla yapılır; ad değişip başkasına geçtiyse gelen gönderiler bu kişinin değildir.
     if (!items.some((item) => [item?.user, ...(item?.coauthor_producers || [])].some((u) => String(u?.pk || "") === user.id))) throw new ReadError("gelen gönderiler bu hesaba ait değil, kullanıcı adı değişmiş olabilir");
+    setPic(user.id, items.flatMap((item) => [item?.user, ...(item?.coauthor_producers || [])]).find((u) => String(u?.pk || "") === user.id && u.profile_pic_url)?.profile_pic_url);
     const times = items.map((item) => Number(item?.taken_at) * 1000);
     if (times.some((t) => !(t > 0))) throw new ReadError("gönderi tarihi okunamadı");
     // En yeni tarih alındığı için baştaki eski sabit gönderiler sonucu bozmaz. Yalnız sabitler geldiyse karar verilemez.
@@ -254,6 +263,7 @@
       if (destroyed) return;
       done += 1;
       save("results", results);
+      savePics();
       render();
       if (unread >= MAX_UNREAD) throw new StopError(`Üst üste ${MAX_UNREAD} profil okunamadı, araç durdu. Instagram yanıt yapısını değiştirmiş veya seni sınırlamış olabilir. Son neden: ${results[user.id].r}`);
     }
@@ -527,7 +537,7 @@
       line.append(check);
     }
     const img = el("img"); img.alt = ""; img.loading = "lazy";
-    if (/^https:/.test(avatars.get(user.id) || "")) img.src = avatars.get(user.id);
+    if (avatars.get(user.id)) img.src = avatars.get(user.id);
     const info = el("div", "ph-info"), link = el("a", "", user.username);
     link.href = `/${user.username}/`; link.target = "_blank"; link.rel = "noopener"; link.title = user.fullName || user.username;
     const sub = el("span", "ph-muted", detail(user)); sub.title = sub.textContent;

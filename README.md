@@ -28,7 +28,7 @@ Görsellerdeki kişiler ve sayılar örnektir. Yakından bakmak için görsele t
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
 | Yorumcu ve Takipçi İnceleme | 1.3.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
-| Pasif Hesaplar | 1.1.0 | [tools/passive/passive.js](tools/passive/passive.js) |
+| Pasif Hesaplar | 1.1.1 | [tools/passive/passive.js](tools/passive/passive.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -199,6 +199,7 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 
 **Yenilikler**
 
+- **1.1.1** (26 Aralık 2026): Sayfa yenilendikten sonra profil fotoğraflarının görünmemesi giderildi; eskiden bakılanların fotoğrafı "Eksikleri ekle" ile gelir.
 - **1.1.0** (26 Aralık 2026): Günlük 50 profil dolunca adet yazıp aynı gün devam edebilirsin.
 - **1.0.1** (26 Aralık 2026): Gönderisi olmayan hesaplarda hız sınırına takılıp aynı yerde durma sorunu giderildi.
 - **1.0.0** (26 Aralık 2026): Yeni araç: takip ettiklerinden uzun süredir paylaşım yapmayanları bulur.

@@ -123,13 +123,14 @@
     "id": "passive",
     "category": "Takip yönetimi",
     "name": "Pasif Hesaplar",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "file": "tools/passive/passive.js",
     "guide": [
       { "src": "docs/img/pasif-hesaplar.webp", "alt": "Pasif Hesaplar: tarihi seçip taramayı başlat, pasifleri seç, onaylayıp takipten çık" }
     ],
     "summary": "Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bulur; seçtiklerini takipten çıkar.",
     "news": [
+      { "version": "1.1.1", "date": "2026-12-26", "text": "Sayfa yenilendikten sonra profil fotoğraflarının görünmemesi giderildi; eskiden bakılanların fotoğrafı \"Eksikleri ekle\" ile gelir" },
       { "version": "1.1.0", "date": "2026-12-26", "text": "Günlük 50 profil dolunca adet yazıp aynı gün devam edebilirsin" },
       { "version": "1.0.1", "date": "2026-12-26", "text": "Gönderisi olmayan hesaplarda hız sınırına takılıp aynı yerde durma sorunu giderildi" },
       { "version": "1.0.0", "date": "2026-12-26", "text": "Yeni araç: takip ettiklerinden uzun süredir paylaşım yapmayanları bulur" }
