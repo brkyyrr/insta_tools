@@ -39,6 +39,14 @@ const scenes = {
   'commenters:private': async () => { await click(byText('.cr-btn--primary', 'Başlat')); await wait(300); await click(byText('.cr-tab', 'Gizli')); for (const i of [0, 1, 2]) await click(all('.cr-list input')[i]); trim(); marks = [[byText('.cr-btn', 'Seçili 3')]]; },
   'commenters:confirm': async () => { await scenes['commenters:private'](); await click(byText('.cr-btn', 'Seçili 3')); marks = [['.cr-warn'], [byText('.cr-btn', 'Onayla')]]; },
   'commenters:requests': async () => { await click(byText('.cr-tab', 'İsteklerim')); marks = [[byText('.cr-link', 'Geri çek')], [byText('.cr-btn', 'Durumlara')]]; },
+  'passive:idle': async () => { marks = [['#ph-date'], [byText('.ph-btn', 'Taramayı')]]; },
+  'passive:pick': async () => { for (const i of [0, 1, 2]) await click(all('.ph-person input')[i]); marks = [all('.ph-person input').slice(0, 3), [all('.ph-person .ph-link')[3]]]; },
+  'passive:confirm': async () => { await scenes['passive:pick'](); await click(byText('.ph-btn', 'Takipten çık (3)')); marks = [[byText('.ph-btn', 'Evet')]]; },
+};
+const passiveScan = () => {
+  const ages = { 'gece.treni': 912, 'limon.agaci': 540, 'kum.saati': 301, 'nar.cicegi': 188, 'robot.atolye': 97 };
+  store.ph_list_111 = JSON.stringify({ done: true, cursor: '', users: names.map((n, i) => ({ id: String(i + 1), username: n, fullName: title(n), isPrivate: false })) });
+  store.ph_results_111 = JSON.stringify(Object.fromEntries(names.map((n, i) => [i + 1, n === 'mavi.kare' ? { s: 'none', c: NOW } : { s: 'ok', t: NOW - (ages[n] || i + 1) * DAY, c: NOW }])));
 };
 const trim = () => { all('.cr-tabs')[0].remove(); byText('.cr-row', 'Kaç').remove(); byText('.cr-check', 'Yanıt').remove(); };
 const history5 = () => { store.iu_followers_v1_111 = JSON.stringify({ savedAt: NOW - 5 * DAY, scans: 1, followers: ['deniz.yolda', 'atlas_foto', 'kuzey.kamp', 'ada.mutfak', 'gece.treni', 'luna.cizim', 'mavi.kare', 'pati.gunlugu'].map((n) => [String(names.indexOf(n) + 1), n]), lost: [] }); };
@@ -46,13 +54,14 @@ const REQUESTS = [['mavi.kare', 9, 'waiting'], ['ada.mutfak', 7, 'accepted'], ['
 (async () => {
   store.iu_language = 'tr';
   if (scene === 'requests') store['cr-requests'] = JSON.stringify(REQUESTS.map(([username, d, status]) => ({ username, status, sentAt: NOW - d * DAY - 1e6, checkedAt: 0 })));
+  if (tool === 'passive' && scene !== 'idle') passiveScan();
   if (scene.startsWith('lost')) history5();
   let src = await (await realFetch(`/tools/${tool}/${tool}.js`)).text();
   src = src.replace(/\blocation\.hostname\b/g, '"www.instagram.com"').replace(/\blocalStorage\b/g, 'demoStorage').replace(/\bdocument\.cookie\b/g, 'demoDoc.cookie').replace(/\bfetch\(/g, 'demoFetch(');
   history.replaceState({}, '', '/p/DAbcdEFgh12/');
   (0, eval)(src);
   await wait(100);
-  const panel = tool === 'unfollower' ? $('.iu-panel') || $('[data-body]').parentElement : $('#cr-panel');
+  const panel = tool === 'unfollower' ? $('.iu-panel') || $('[data-body]').parentElement : $('#cr-panel, #ph-panel');
   const css = document.createElement('style');
   css.textContent = '.fit{position:fixed!important;left:6px!important;top:6px!important;right:auto!important;bottom:auto!important;margin:0!important;box-shadow:none!important;transform:none!important;opacity:1!important}';
   document.head.append(css);
@@ -62,7 +71,7 @@ const REQUESTS = [['mavi.kare', 9, 'waiting'], ['ada.mutfak', 7, 'accepted'], ['
   panel.style.setProperty('max-height', (Number(maxH) - 12) + 'px', 'important');
   await scenes[tool + ':' + scene]();
   await wait(150);
-  for (const row of all('.iu-row, .cr-person')) { const img = row.querySelector('img'), n = row.querySelector('a').textContent.replace(/[@ ✓]/g, ''); if (img) { img.loading = 'eager'; img.removeAttribute('style'); img.src = avatar(n); } }
+  for (const row of all('.iu-row, .cr-person, .ph-person')) { const img = row.querySelector('img'), n = row.querySelector('a').textContent.replace(/[@ ✓]/g, ''); if (img) { img.loading = 'eager'; img.removeAttribute('style'); img.src = avatar(n); } }
   for (const sub of all('.iu-panel-sub, .iu-subtitle, .iu-brand-sub, .cr-sub')) sub.textContent = sub.textContent.replace(/^v[\d.]+ · /, '');   // sürüm yazılmasın ki görsel eskimesin
   for (const walker = document.createTreeWalker(panel, 4); walker.nextNode();) walker.currentNode.data = walker.currentNode.data.replace(/v\d+\.\d+\.\d+ · /, '');
   await wait(100);

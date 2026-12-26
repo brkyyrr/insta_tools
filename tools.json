@@ -113,5 +113,29 @@
       "Hız sınırı veya uyarı gelince kendiliğinden durur",
       "Beğeni, yorum veya mesaj göndermez; onaylamadan takip isteği göndermez"
     ]
+  },
+  {
+    "id": "passive",
+    "name": "Pasif Hesaplar",
+    "version": "1.0.0",
+    "file": "tools/passive/passive.js",
+    "guide": [
+      { "src": "docs/img/pasif-hesaplar.webp", "alt": "Pasif Hesaplar: tarihi seçip taramayı başlat, pasifleri seç, onaylayıp takipten çık" }
+    ],
+    "summary": "Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bulur; seçtiklerini takipten çıkar.",
+    "news": [
+      { "version": "1.0.0", "date": "2026-12-26", "text": "Yeni araç: takip ettiklerinden uzun süredir paylaşım yapmayanları bulur" }
+    ],
+    "features": [
+      "Tarihi panelden seçersin; değiştirince liste yeniden tarama yapmadan güncellenir",
+      "Pasif, Gönderisi yok, Okunamadı ve Korunan ayrı sekmelerde; her kişinin son paylaşım tarihi yazar",
+      "Baştaki eski sabit gönderilere aldanmaz, en yeni gönderinin tarihine bakar",
+      "Okunamayan hesabı pasif saymaz ve seçtirmez",
+      "Koru: istediğin kişiler pasif listesinden çıkar, takipten çıkarılmaz",
+      "Takipten çıkma yalnız seçtiklerine, ikinci onaydan sonra",
+      "Günde en çok 50 profile bakar ve en çok 50 kişiyi çıkarır; ertesi gün kaldığı yerden devam eder",
+      "Eksikleri ekle: Instagram takip listesini eksik verdiyse yalnız eksik kalanları ekler",
+      "Hız sınırı veya uyarı gelince durur, sınırın hangi istekte geldiğini yazar; istersen Yine de başlat"
+    ]
   }
 ]
