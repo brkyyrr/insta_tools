@@ -28,7 +28,7 @@ Görsellerdeki kişiler ve sayılar örnektir. Yakından bakmak için görsele t
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
 | Yorumcu ve Takipçi İnceleme | 1.3.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
-| Pasif Hesaplar | 1.1.1 | [tools/passive/passive.js](tools/passive/passive.js) |
+| Pasif Hesaplar | 1.1.2 | [tools/passive/passive.js](tools/passive/passive.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -189,7 +189,7 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 - Hiç gönderisi olmayanlar **Gönderisi yok** sekmesindedir. Okunamayan hesaplar pasif sayılmaz ve seçilemez; **Yeniden dene** ile tekrar okunur.
 - Seni geri takip edip etmediklerine bakmaz. Geri takip etmeyenler için **Takip Etmeyenler + Engelle** aracını kullan.
 - Profiller arasında 12-20 sn, her 10 profilde bir 2-3 dk bekler. Günde en çok 50 profile bakar; 50 profil yaklaşık 25 dakika sürer.
-- Günlük sınır dolunca **Bugün kaç profile daha bakılsın?** alanı çıkar. Adedi yazıp **Bak**'a basarsan aynı gün sürer; ertesi gün sınır yine 50 olur. Çok yüksek sayılar hız sınırına takılma ihtimalini artırır.
+- Günlük sınır dolunca **Bugün kaç profile daha bakılsın?** alanı çıkar. Adedi yazıp **Bak**'a veya **Devam et**'e basarsan aynı gün sürer; ertesi gün sınır yine 50 olur. Çok yüksek sayılar hız sınırına takılma ihtimalini artırır.
 - Günde en çok 50 kişiyi takipten çıkarır; her 5 kişide bir 5 dakika mola verir.
 - Sınırlar kodun başındadır (`DAILY_SCAN_LIMIT`, `DAILY_UNFOLLOW_LIMIT`). Artıracaksan yavaş yavaş artır.
 - Listedeki sayı profilindekinden azsa **Eksikleri ekle**'ye bas. Okunan tarihler silinmez. Kapatılmış hesaplar sayıya dahil olup listede görünmeyebilir.
@@ -199,6 +199,7 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 
 **Yenilikler**
 
+- **1.1.2** (27 Aralık 2026): Günlük sınır dolunca Devam et düğmesinin hiçbir şey yapmaması giderildi; artık yazdığın adet kadar profile daha bakar.
 - **1.1.1** (26 Aralık 2026): Sayfa yenilendikten sonra profil fotoğraflarının görünmemesi giderildi; eskiden bakılanların fotoğrafı "Eksikleri ekle" ile gelir.
 - **1.1.0** (26 Aralık 2026): Günlük 50 profil dolunca adet yazıp aynı gün devam edebilirsin.
 - **1.0.1** (26 Aralık 2026): Gönderisi olmayan hesaplarda hız sınırına takılıp aynı yerde durma sorunu giderildi.
