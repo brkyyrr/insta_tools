@@ -28,7 +28,7 @@ Görsellerdeki kişiler ve sayılar örnektir. Yakından bakmak için görsele t
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
 | Yorumcu ve Takipçi İnceleme | 1.3.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
-| Pasif Hesaplar | 1.2.0 | [tools/passive/passive.js](tools/passive/passive.js) |
+| Pasif Hesaplar | 1.3.0 | [tools/passive/passive.js](tools/passive/passive.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -181,7 +181,7 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 
 1. Kodu konsola yapıştır. Sağ altta panel açılır.
 2. Tarihi seç ve **Taramayı başlat**'a bas. Araç önce takip listeni, sonra profilleri tek tek okur.
-3. **Pasif** sekmesinde kişileri işaretle. Kalmasını istediklerinin yanındaki **Koru**'ya bas.
+3. **Pasif** ve **Gönderisi yok** sekmelerinde kişileri işaretle. Kalmasını istediklerinin yanındaki **Koru**'ya bas.
 4. **Takipten çık**'a bas, adları kontrol et ve **Evet** ile onayla.
 5. Ertesi gün kodu aynı tarayıcıda yeniden yapıştırıp **Devam et**'e bas; tarama kaldığı yerden sürer.
 
@@ -191,7 +191,8 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 - Profiller arasında 12-20 sn, her 10 profilde bir 2-3 dk bekler. Günde en çok 50 profile bakar; 50 profil yaklaşık 25 dakika sürer.
 - Tarama ve takipten çıkma aynı anda çalışmaz. Biri sürerken ötekini istersen araç uyarır; onaylarsan süreni durdurup ötekine geçer.
 - Günlük sınır dolunca **Bugün kaç profile daha bakılsın?** alanı çıkar. Adedi yazıp **Bak**'a veya **Devam et**'e basarsan aynı gün sürer; ertesi gün sınır yine 50 olur. Çok yüksek sayılar hız sınırına takılma ihtimalini artırır.
-- Günde en çok 50 kişiyi takipten çıkarır; her 5 kişide bir 5 dakika mola verir.
+- **Pasif** ve **Gönderisi yok** sekmelerinde ayrı ayrı işaretleyebilirsin; **Takipten çık** ikisini birlikte işler.
+- Günde en çok 100 kişiyi takipten çıkarır; her 5 kişide bir 5 dakika mola verir.
 - Sınırlar kodun başındadır (`DAILY_SCAN_LIMIT`, `DAILY_UNFOLLOW_LIMIT`). Artıracaksan yavaş yavaş artır.
 - Listedeki sayı profilindekinden azsa **Eksikleri ekle**'ye bas. Okunan tarihler silinmez. Kapatılmış hesaplar sayıya dahil olup listede görünmeyebilir.
 - Tarih 24 saatten eskiyse araç takipten çıkmadan önce son paylaşıma yeniden bakar; yeni paylaşım yapanı atlar.
@@ -200,6 +201,7 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 
 **Yenilikler**
 
+- **1.3.0** (27 Aralık 2026): Pasif ve Gönderisi yok sekmelerinde işaretlediklerin birlikte takipten çıkarılır; günlük takipten çıkma sınırı 100 oldu.
 - **1.2.0** (27 Aralık 2026): Devam et artık takipten çıkma sürerken ve bekleme süresinde de çalışır; önce uyarır, kararı sana bırakır. Tarama sürerken de seçtiklerini takipten çıkmaya geçebilirsin.
 - **1.1.2** (27 Aralık 2026): Günlük sınır dolunca Devam et düğmesinin hiçbir şey yapmaması giderildi; artık yazdığın adet kadar profile daha bakar.
 - **1.1.1** (26 Aralık 2026): Sayfa yenilendikten sonra profil fotoğraflarının görünmemesi giderildi; eskiden bakılanların fotoğrafı "Eksikleri ekle" ile gelir.

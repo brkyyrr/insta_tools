@@ -123,13 +123,14 @@
     "id": "passive",
     "category": "Takip yönetimi",
     "name": "Pasif Hesaplar",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "file": "tools/passive/passive.js",
     "guide": [
       { "src": "docs/img/pasif-hesaplar.webp", "alt": "Pasif Hesaplar: tarihi seçip taramayı başlat, pasifleri seç, onaylayıp takipten çık" }
     ],
     "summary": "Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bulur; seçtiklerini takipten çıkar.",
     "news": [
+      { "version": "1.3.0", "date": "2026-12-27", "text": "Pasif ve Gönderisi yok sekmelerinde işaretlediklerin birlikte takipten çıkarılır; günlük takipten çıkma sınırı 100 oldu" },
       { "version": "1.2.0", "date": "2026-12-27", "text": "Devam et artık takipten çıkma sürerken ve bekleme süresinde de çalışır; önce uyarır, kararı sana bırakır. Tarama sürerken de seçtiklerini takipten çıkmaya geçebilirsin" },
       { "version": "1.1.2", "date": "2026-12-27", "text": "Günlük sınır dolunca Devam et düğmesinin hiçbir şey yapmaması giderildi; artık yazdığın adet kadar profile daha bakar" },
       { "version": "1.1.1", "date": "2026-12-26", "text": "Sayfa yenilendikten sonra profil fotoğraflarının görünmemesi giderildi; eskiden bakılanların fotoğrafı \"Eksikleri ekle\" ile gelir" },
@@ -144,7 +145,7 @@
       "Okunamayan hesabı pasif saymaz ve seçtirmez",
       "Koru: istediğin kişiler pasif listesinden çıkar, takipten çıkarılmaz",
       "Takipten çıkma yalnız seçtiklerine, ikinci onaydan sonra",
-      "Günde en çok 50 profile bakar ve en çok 50 kişiyi çıkarır; ertesi gün kaldığı yerden devam eder",
+      "Günde en çok 50 profile bakar ve en çok 100 kişiyi çıkarır; ertesi gün kaldığı yerden devam eder",
       "Günlük sınır dolunca kaç profile daha bakılacağını yazıp aynı gün sürdürme",
       "Eksikleri ekle: Instagram takip listesini eksik verdiyse yalnız eksik kalanları ekler",
       "Hız sınırı veya uyarı gelince durur, sınırın hangi istekte geldiğini yazar; istersen Yine de başlat"

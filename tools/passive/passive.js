@@ -1,4 +1,4 @@
-/* Pasif Hesaplar 1.2.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
+/* Pasif Hesaplar 1.3.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
    Kullanım: instagram.com'da giriş yapmışken bu kodu F12 > Console'a yapıştır, panelde Taramayı başlat'a bas.
    Tarama hesabında hiçbir şeyi değiştirmez. Takipten çıkma yalnız seçtiğin kişilere, sen onaylayınca çalışır.
    İlerleme yalnız bu tarayıcıda saklanır; sekmeyi kapatsan da kaldığı yerden devam eder. */
@@ -9,7 +9,7 @@
   const DEFAULT_CUTOFF = "2026-11-01";     // son paylaşımı bu tarihten önce olan hesap pasif sayılır (panelden değişir)
   const TEST_LIMIT = 0;                    // deneme için: 10 yazılırsa yalnız listedeki ilk 10 profile bakılır; 0 = kapalı
   const DAILY_SCAN_LIMIT = 50;             // bir günde en çok kaç profile bakılsın (dolunca panelden o günlük artırılabilir)
-  const DAILY_UNFOLLOW_LIMIT = 50;         // bir günde en çok kaç kişi takipten çıkarılsın
+  const DAILY_UNFOLLOW_LIMIT = 100;        // bir günde en çok kaç kişi takipten çıkarılsın
   const MAX_MORE = 500;                    // panelden bir seferde en çok bu kadar eklenebilir
   const T = {
     listDelay: [1500, 3300],               // takip listesi sayfaları arası
@@ -116,7 +116,7 @@
   const canSelect = (name) => name === "passive" || name === "none";
   const matches = (user) => !search || `${user.username} ${user.fullName}`.toLocaleLowerCase("tr").includes(search);
   const visible = (g) => g[tab].filter(matches);
-  const chosen = (g) => canSelect(tab) ? g[tab].filter((u) => selected.has(u.id)) : [];
+  const chosen = (g) => [...g.passive, ...g.none].filter((u) => selected.has(u.id));   // iki sekmenin işaretlileri birlikte çıkarılır
 
   /* ---------- bekleme ---------- */
   const between = ([min, max]) => min + Math.random() * (max - min);
@@ -582,15 +582,17 @@
   function renderActions(g) {
     const people = chosen(g), shown = visible(g);
     if (!people.length) confirming = false;
-    foot.hidden = !canSelect(tab) || !g[tab].length;
+    const none = people.filter((u) => classify(u) === "none").length, passive = people.length - none;
+    const split = none && passive ? `: ${passive} pasif + ${none} gönderisi yok` : "";
+    foot.hidden = !canSelect(tab) || !(g[tab].length || people.length);
     selectBtn.hidden = !canSelect(tab) || !shown.length;
     selectBtn.disabled = running === "unfollow";
     selectBtn.textContent = shown.length && shown.every((u) => selected.has(u.id)) ? "Seçimi kaldır" : `Hepsini seç (${shown.length})`;
     unfollowBtn.disabled = running === "unfollow" || !people.length;
-    unfollowBtn.textContent = confirming ? `Evet, ${people.length} kişiyi takipten çık` : people.length ? `Takipten çık (${people.length})` : "Takipten çıkmak için kişi seç";
+    unfollowBtn.textContent = confirming ? `Evet, ${people.length} kişiyi takipten çık` : people.length ? `Takipten çık (${people.length}${split})` : "Takipten çıkmak için kişi seç";
     cancelBtn.hidden = confirmText.hidden = !confirming;
     const left = Math.max(0, DAILY_UNFOLLOW_LIMIT - countToday("unfollows"));
-    confirmText.textContent = confirming ? `Takipten çıkılacak: ${people.map((u) => "@" + u.username).join(", ")}.${people.length > left ? ` Bugün en çok ${left} kişi çıkarılır, kalanı yarına kalır.` : ""}${running === "scan" ? " Süren tarama durur, sonra Devam et ile kaldığı yerden sürer." : ""} Araç bunu geri alamaz.` : "";
+    confirmText.textContent = confirming ? `Takipten çıkılacak${split && ` (${split.slice(2)})`}: ${people.map((u) => "@" + u.username).join(", ")}.${people.length > left ? ` Bugün en çok ${left} kişi çıkarılır, kalanı yarına kalır.` : ""}${running === "scan" ? " Süren tarama durur, sonra Devam et ile kaldığı yerden sürer." : ""} Araç bunu geri alamaz.` : "";
   }
 
   function render() {
