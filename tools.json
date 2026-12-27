@@ -123,13 +123,14 @@
     "id": "passive",
     "category": "Takip yönetimi",
     "name": "Pasif Hesaplar",
-    "version": "1.1.2",
+    "version": "1.2.0",
     "file": "tools/passive/passive.js",
     "guide": [
       { "src": "docs/img/pasif-hesaplar.webp", "alt": "Pasif Hesaplar: tarihi seçip taramayı başlat, pasifleri seç, onaylayıp takipten çık" }
     ],
     "summary": "Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bulur; seçtiklerini takipten çıkar.",
     "news": [
+      { "version": "1.2.0", "date": "2026-12-27", "text": "Devam et artık takipten çıkma sürerken ve bekleme süresinde de çalışır; önce uyarır, kararı sana bırakır. Tarama sürerken de seçtiklerini takipten çıkmaya geçebilirsin" },
       { "version": "1.1.2", "date": "2026-12-27", "text": "Günlük sınır dolunca Devam et düğmesinin hiçbir şey yapmaması giderildi; artık yazdığın adet kadar profile daha bakar" },
       { "version": "1.1.1", "date": "2026-12-26", "text": "Sayfa yenilendikten sonra profil fotoğraflarının görünmemesi giderildi; eskiden bakılanların fotoğrafı \"Eksikleri ekle\" ile gelir" },
       { "version": "1.1.0", "date": "2026-12-26", "text": "Günlük 50 profil dolunca adet yazıp aynı gün devam edebilirsin" },

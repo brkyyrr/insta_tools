@@ -1,4 +1,4 @@
-/* Pasif Hesaplar 1.1.2: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
+/* Pasif Hesaplar 1.2.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
    Kullanım: instagram.com'da giriş yapmışken bu kodu F12 > Console'a yapıştır, panelde Taramayı başlat'a bas.
    Tarama hesabında hiçbir şeyi değiştirmez. Takipten çıkma yalnız seçtiğin kişilere, sen onaylayınca çalışır.
    İlerleme yalnız bu tarayıcıda saklanır; sekmeyi kapatsan da kaldığı yerden devam eder. */
@@ -75,7 +75,7 @@
   /* ---------- durum ---------- */
   const avatars = new Map(Object.entries(load("pics", {})));   // kimlik -> resim adresi; adresler birkaç günde geçersizleşir, liste okundukça ve profile bakıldıkça yenilenir
   const selected = new Set();
-  let tab = "passive", search = "", running = "", stopped = false, destroyed = false, confirming = false;
+  let tab = "passive", search = "", running = "", stopped = false, destroyed = false, confirming = false, switching = false;
   let lastKind = "scan", status = "Hazır", warning = "", log = null, wake = null, request = null, webTokens = null;
 
   class StopError extends Error {}         // Instagram sınır koydu veya uyardı: hemen dur, kendiliğinden deneme
@@ -378,26 +378,47 @@
   }
 
   /* ---------- çalıştırma ---------- */
-  async function run(kind, task) {
+  async function run(kind, task, keepLog = false) {
     if (running || destroyed) return;
     lastKind = kind;
     const until = Number(load("until", 0));
     if (until > Date.now()) { warning = `Instagram kısa süre önce durdurdu. Hesabını korumak için ${new Date(until).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} saatinden sonra devam et.`; render(); return; }
-    running = kind; stopped = false; confirming = false; warning = "";
-    if (kind === "scan") log = null;
+    running = kind; stopped = false; confirming = switching = false; warning = "";
+    if (kind === "scan" && !keepLog) log = null;
     render();
     let failed = false;
     try { await task(); } catch (error) {
       if (!stopped) { failed = true; warning = error.message; console.warn("[pasif]", error); }
     }
-    running = "";
+    running = ""; switching = false;
     if (destroyed) return;
     const left = groups().pending.length;
     status = stopped ? "Durduruldu" : failed || warning ? "Durdu" : kind === "scan" ? (left || !listReady() ? "Yarıda kaldı" : TEST_LIMIT ? "Deneme bitti" : "Tarama bitti") : "Bitti";
     render();
   }
-  const startScan = () => run("scan", async () => { await readFollowing(); if (!stopped) await scanProfiles(); });
-  const startUnfollow = () => { const people = chosen(groups()); if (people.length) return run("unfollow", () => unfollowAll(people)); };
+  const startScan = (keepLog = false) => run("scan", async () => { await readFollowing(); if (!stopped) await scanProfiles(); }, keepLog);
+  async function startUnfollow() {
+    const people = chosen(groups());       // onaylanan kişiler; tarama dururken değişmesin
+    if (!people.length) return;
+    await halt();
+    if (!destroyed) await run("unfollow", () => unfollowAll(people));
+  }
+  // Tarama ve takipten çıkma aynı anda çalışmaz; biri başlarken öteki yarım işini bitirip durur.
+  async function halt() {
+    if (!running) return;
+    stop(); setStatus("Durduruluyor…");
+    while (running) await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  const coolingDown = () => Number(load("until", 0)) > Date.now();
+  async function continueScan() {
+    const unfollowing = running === "unfollow";
+    if (unfollowing) {
+      if (!switching) { switching = true; render(); return; }   // ilk basış yalnız uyarır
+      await halt();
+      if (destroyed) return;
+    } else if (coolingDown() && warning) { save("until", 0); warning = ""; }   // uyarıyı gördü, yine de istedi
+    if (listReady() && scanFull()) scanMore(unfollowing); else startScan(unfollowing);   // sınır doluyken düz devam hemen yine dururdu
+  }
   function stop() { stopped = true; request?.abort(); wake?.(); }
 
   /* ---------- panel ---------- */
@@ -456,7 +477,7 @@
   head.append(el("span", "ph-dot"), el("span", "ph-title", "Pasif Hesaplar"), closeBtn);
   const dateInput = el("input", "ph-input"); dateInput.type = "date"; dateInput.id = "ph-date"; dateInput.value = settings.cutoff;
   const dateLabel = el("label", "ph-grow", "Son paylaşımı bu tarihten önce olanlar:"); dateLabel.htmlFor = "ph-date";
-  const scanBtn = button("ph-btn ph-main ph-grow", "", () => { if (listReady() && scanFull()) scanMore(); else startScan(); });   // sınır doluyken düz devam hemen yine dururdu
+  const scanBtn = button("ph-btn ph-main ph-grow", "", continueScan);
   const stopBtn = button("ph-btn", "Durdur", () => { stop(); setStatus("Durduruluyor…"); });
   const statusText = el("p", "ph-muted"); statusText.setAttribute("role", "status");
   const countText = el("p", "ph-muted");
@@ -470,13 +491,13 @@
   forceBtn.title = "Bekleme süresini atlar. Sınır sürüyorsa Instagram kısıtlamayı uzatabilir";
   const moreInput = el("input", "ph-input"); moreInput.type = "number"; moreInput.id = "ph-more"; moreInput.min = "1"; moreInput.max = String(MAX_MORE); moreInput.step = "1"; moreInput.value = String(DAILY_SCAN_LIMIT); moreInput.style.width = "76px";
   const moreLabel = el("label", "ph-grow", "Bugün kaç profile daha bakılsın?"); moreLabel.htmlFor = "ph-more";
-  function scanMore() {
+  function scanMore(keepLog = false) {
     const n = Number(moreInput.value);
     if (!Number.isInteger(n) || n < 1 || n > MAX_MORE) { warning = `Adet 1 ile ${MAX_MORE} arasında bir tam sayı olmalı.`; render(); moreInput.focus(); return; }
     save("more", { day: today(), n: countToday("scans") + n });
-    startScan();
+    startScan(keepLog);
   }
-  const moreBtn = button("ph-btn", "Bak", scanMore);
+  const moreBtn = button("ph-btn", "Bak", () => scanMore());
   moreBtn.title = "Art arda çok profile bakmak Instagram'ın hız sınırına takılma ihtimalini artırır";
   moreInput.oninput = () => render();
   moreInput.onkeydown = (e) => { if (e.key === "Enter") moreBtn.click(); };
@@ -565,20 +586,19 @@
     selectBtn.hidden = !canSelect(tab) || !shown.length;
     selectBtn.disabled = running === "unfollow";
     selectBtn.textContent = shown.length && shown.every((u) => selected.has(u.id)) ? "Seçimi kaldır" : `Hepsini seç (${shown.length})`;
-    unfollowBtn.disabled = Boolean(running) || !people.length;
+    unfollowBtn.disabled = running === "unfollow" || !people.length;
     unfollowBtn.textContent = confirming ? `Evet, ${people.length} kişiyi takipten çık` : people.length ? `Takipten çık (${people.length})` : "Takipten çıkmak için kişi seç";
-    unfollowBtn.title = running ? "Önce çalışan işlemi durdur" : "";
     cancelBtn.hidden = confirmText.hidden = !confirming;
     const left = Math.max(0, DAILY_UNFOLLOW_LIMIT - countToday("unfollows"));
-    confirmText.textContent = confirming ? `Takipten çıkılacak: ${people.map((u) => "@" + u.username).join(", ")}.${people.length > left ? ` Bugün en çok ${left} kişi çıkarılır, kalanı yarına kalır.` : ""} Araç bunu geri alamaz.` : "";
+    confirmText.textContent = confirming ? `Takipten çıkılacak: ${people.map((u) => "@" + u.username).join(", ")}.${people.length > left ? ` Bugün en çok ${left} kişi çıkarılır, kalanı yarına kalır.` : ""}${running === "scan" ? " Süren tarama durur, sonra Devam et ile kaldığı yerden sürer." : ""} Araç bunu geri alamaz.` : "";
   }
 
   function render() {
     if (destroyed) return;
     const g = groups(), total = inScope().length, done = total - g.pending.length;
     const complete = listReady() && !g.pending.length;
-    scanBtn.disabled = Boolean(running) || complete;
-    scanBtn.textContent = running === "scan" ? "Taranıyor…" : complete ? (TEST_LIMIT ? "Deneme bitti" : "Tarama bitti") : total ? `Devam et (${listReady() ? g.pending.length + " kaldı" : "liste yarım"})` : "Taramayı başlat";
+    scanBtn.disabled = running === "scan" || complete;
+    scanBtn.textContent = running === "scan" ? "Taranıyor…" : switching ? "Durdur ve taramaya geç" : complete ? (TEST_LIMIT ? "Deneme bitti" : "Tarama bitti") : total ? `Devam et (${listReady() ? g.pending.length + " kaldı" : "liste yarım"})` : "Taramayı başlat";
     stopBtn.disabled = !running;
     dateInput.disabled = running === "unfollow";
     resetBtn.hidden = !total || TEST_LIMIT > 0; resetBtn.disabled = Boolean(running);
@@ -588,13 +608,15 @@
     countText.textContent = total ? `${TEST_LIMIT ? "Deneme: " : ""}${total} hesabın ${done} tanesine bakıldı, ${g.active.length} aktif` : `Profillere tek tek ve yavaş bakılır; ${TEST_LIMIT ? `denemede yalnız ilk ${TEST_LIMIT} kişi` : `günde en çok ${DAILY_SCAN_LIMIT}`}. Tarama hesabında bir şey değiştirmez.`;
     statusText.textContent = status;
     const notes = [warning];
+    if (switching) notes.push("Şu an takipten çıkma sürüyor. Taramaya geçersen çıkarma yarıda kesilir; kalanların işareti kaybolmaz, sonra yeniden başlatabilirsin. Geçmek için pembe düğmeye bir daha bas.");
     if (log && running !== "unfollow") {
       notes.push(`${log.ok} kişi takipten çıkarıldı${log.failed.length ? `, ${log.failed.length} başarısız` : ""}${log.skipped.length ? `, ${log.skipped.length} atlandı` : ""}.`, ...log.failed, ...log.skipped);
     }
     if (saveFailed) notes.push("İlerleme bu tarayıcıya kaydedilemedi; sekmeyi kapatırsan tarama baştan başlar.");
     warnText.textContent = notes.filter(Boolean).join("\n");
     warnText.hidden = !warnText.textContent;
-    forceBtn.hidden = Boolean(running) || !warning || Number(load("until", 0)) <= Date.now();
+    forceBtn.hidden = Boolean(running) || !warning || !coolingDown();
+    if (!forceBtn.hidden && !scanBtn.disabled) scanBtn.textContent = `Yine de devam et (${listReady() ? g.pending.length + " kaldı" : "liste yarım"})`;
     moreRow.hidden = Boolean(running) || !forceBtn.hidden || !total || complete || !scanFull();
     if (!moreRow.hidden && listReady()) scanBtn.textContent = `Devam et (${Math.min(Number(moreInput.value) || 0, g.pending.length) || "?"} profil daha)`;
     warnText.parentElement.hidden = warnText.hidden && forceBtn.hidden;
