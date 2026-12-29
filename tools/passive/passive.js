@@ -1,5 +1,6 @@
-/* Pasif Hesaplar 1.3.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
+/* Uyuyan Hesaplar 1.3.1: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
    Kullanım: instagram.com'da giriş yapmışken bu kodu F12 > Console'a yapıştır, panelde Taramayı başlat'a bas.
+   Şifre istemez; tarayıcında açık olan Instagram oturumuyla çalışan bir script'tir.
    Tarama hesabında hiçbir şeyi değiştirmez. Takipten çıkma yalnız seçtiğin kişilere, sen onaylayınca çalışır.
    İlerleme yalnız bu tarayıcıda saklanır; sekmeyi kapatsan da kaldığı yerden devam eder. */
 (() => {
@@ -471,10 +472,10 @@
   const button = (cls, text, onclick) => { const b = el("button", cls, text); b.type = "button"; b.onclick = onclick; return b; };
   const row = (...children) => { const r = el("div", "ph-row"); r.append(...children); return r; };
 
-  const box = el("section"); box.id = ID; box.setAttribute("aria-label", "Pasif Hesaplar");
+  const box = el("section"); box.id = ID; box.setAttribute("aria-label", "Uyuyan Hesaplar");
   const head = el("header", "ph-head");
   const closeBtn = button("ph-x", "✕", close); closeBtn.setAttribute("aria-label", "Kapat");
-  head.append(el("span", "ph-dot"), el("span", "ph-title", "Pasif Hesaplar"), closeBtn);
+  head.append(el("span", "ph-dot"), el("span", "ph-title", "Uyuyan Hesaplar"), closeBtn);
   const dateInput = el("input", "ph-input"); dateInput.type = "date"; dateInput.id = "ph-date"; dateInput.value = settings.cutoff;
   const dateLabel = el("label", "ph-grow", "Son paylaşımı bu tarihten önce olanlar:"); dateLabel.htmlFor = "ph-date";
   const scanBtn = button("ph-btn ph-main ph-grow", "", continueScan);

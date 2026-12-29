@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ["baslangic", "takip-etmeyenler", "takipten-cikanlar", "yorumcu-takipci", "takip-istekleri", "pasif-hesaplar"]
+NAMES = ["baslangic", "takip-etmeyenler", "takipten-cikanlar", "yorumcu-takipci", "takip-istekleri", "uyuyan-hesaplar"]
 CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 
 

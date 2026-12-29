@@ -28,7 +28,7 @@ Görsellerdeki kişiler ve sayılar örnektir. Yakından bakmak için görsele t
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
 | Yorumcu ve Takipçi İnceleme | 1.3.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
-| Pasif Hesaplar | 1.3.0 | [tools/passive/passive.js](tools/passive/passive.js) |
+| Uyuyan Hesaplar | 1.3.1 | [tools/passive/passive.js](tools/passive/passive.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -173,11 +173,11 @@ Bir gönderiye yorum yapanları veya gönderiyi beğenenleri, bir profilin takip
 - **1.3.0** (24 Aralık 2026): Beğenenler sekmesi: açık gönderiyi beğenenleri listeler.
 - **1.2.0** (24 Aralık 2026): Takipçiler, Takip ettikleri ve İsteklerim sekmeleri.
 
-### Pasif Hesaplar
+### Uyuyan Hesaplar
 
 Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bulur; seçtiklerini takipten çıkar.
 
-![Pasif Hesaplar: tarihi seçip taramayı başlat, pasifleri seç, onaylayıp takipten çık](docs/img/pasif-hesaplar.webp)
+![Uyuyan Hesaplar: tarihi seçip taramayı başlat, pasifleri seç, onaylayıp takipten çık](docs/img/uyuyan-hesaplar.webp)
 
 1. Kodu konsola yapıştır. Sağ altta panel açılır.
 2. Tarihi seç ve **Taramayı başlat**'a bas. Araç önce takip listeni, sonra profilleri tek tek okur.
@@ -185,6 +185,7 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 4. **Takipten çık**'a bas, adları kontrol et ve **Evet** ile onayla.
 5. Ertesi gün kodu aynı tarayıcıda yeniden yapıştırıp **Devam et**'e bas; tarama kaldığı yerden sürer.
 
+- Şifre istemez; tarayıcında açık olan Instagram oturumuyla çalışan bir script'tir.
 - En yeni gönderinin tarihine bakar; baştaki eski sabit gönderiler sonucu bozmaz. Profilin gönderi ızgarasında görünenler sayılır, hikâyeler sayılmaz.
 - Hiç gönderisi olmayanlar **Gönderisi yok** sekmesindedir. Okunamayan hesaplar pasif sayılmaz ve seçilemez; **Yeniden dene** ile tekrar okunur.
 - Seni geri takip edip etmediklerine bakmaz. Geri takip etmeyenler için **Takip Etmeyenler + Engelle** aracını kullan.
@@ -201,6 +202,7 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 
 **Yenilikler**
 
+- **1.3.1** (29 Aralık 2026): Aracın adı Uyuyan Hesaplar oldu (eski adı Pasif Hesaplar); kayıtlı taramaların korunur.
 - **1.3.0** (27 Aralık 2026): Pasif ve Gönderisi yok sekmelerinde işaretlediklerin birlikte takipten çıkarılır; günlük takipten çıkma sınırı 100 oldu.
 - **1.2.0** (27 Aralık 2026): Devam et artık takipten çıkma sürerken ve bekleme süresinde de çalışır; önce uyarır, kararı sana bırakır. Tarama sürerken de seçtiklerini takipten çıkmaya geçebilirsin.
 - **1.1.2** (27 Aralık 2026): Günlük sınır dolunca Devam et düğmesinin hiçbir şey yapmaması giderildi; artık yazdığın adet kadar profile daha bakar.
