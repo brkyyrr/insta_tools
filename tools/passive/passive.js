@@ -1,4 +1,4 @@
-/* Uyuyan Hesaplar 1.3.1: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
+/* Uyuyan Hesaplar 1.4.0: takip ettiklerinden uzun süredir gönderi paylaşmayanları bulur, seçtiklerini takipten çıkar.
    Kullanım: instagram.com'da giriş yapmışken bu kodu F12 > Console'a yapıştır, panelde Taramayı başlat'a bas.
    Şifre istemez; tarayıcında açık olan Instagram oturumuyla çalışan bir script'tir.
    Tarama hesabında hiçbir şeyi değiştirmez. Takipten çıkma yalnız seçtiğin kişilere, sen onaylayınca çalışır.
@@ -21,6 +21,7 @@
     unfollowBreakEvery: 5, unfollowBreak: [300000, 330000],
   };
   const COOLDOWN = { rate: 60 * 60 * 1000, blocked: 3 * 60 * 60 * 1000 };  // Instagram durdurunca bu süre dolmadan başlamaz
+  const STORY_LIFE = 24 * 60 * 60 * 1000;      // hikâye bu kadar yayında kalır
   const RECHECK_AFTER = 24 * 60 * 60 * 1000;   // sonuç bundan eskiyse çıkarmadan önce son paylaşıma yeniden bakılır
   const PAGE_SIZE = 50;                    // takip listesinde istek başına kişi; Takip Etmeyenler aracıyla aynı
   const POSTS_PER_CHECK = 12;
@@ -75,6 +76,7 @@
 
   /* ---------- durum ---------- */
   const avatars = new Map(Object.entries(load("pics", {})));   // kimlik -> resim adresi; adresler birkaç günde geçersizleşir, liste okundukça ve profile bakıldıkça yenilenir
+  const stories = new Map(Object.entries(load("stories", {})));   // kimlik -> son hikâyenin zamanı (ms); yalnız yayında olanlar tutulur
   const selected = new Set();
   let tab = "passive", search = "", running = "", stopped = false, destroyed = false, confirming = false, switching = false;
   let lastKind = "scan", status = "Hazır", warning = "", log = null, wake = null, request = null, webTokens = null;
@@ -113,6 +115,16 @@
     const shown = list.users.filter((u) => avatars.get(u.id) && !["pending", "active"].includes(classify(u)));
     try { localStorage.setItem(key("pics"), JSON.stringify(Object.fromEntries(shown.map((u) => [u.id, avatars.get(u.id)])))); } catch { /* resimsiz de çalışır */ }
   }
+  // Hikâye zamanı liste, gönderi ve profil yanıtlarında zaten gelir; ayrı istek atılmaz, hikâye açılmaz.
+  const hasStory = (user) => Date.now() - (stories.get(user.id) || 0) < STORY_LIFE;
+  function setStory(id, raw) {
+    if (raw?.latest_reel_media === undefined) return;   // alan gelmediyse bilinen değer kalsın
+    const time = Math.max(Number(raw.latest_reel_media) || 0, Number(raw.latest_besties_reel_media) || 0) * 1000;
+    const before = hasStory({ id });
+    if (Date.now() - time < STORY_LIFE) stories.set(id, time); else stories.delete(id);
+    if (!before && hasStory({ id })) selected.delete(id);   // işaretlendikten sonra hikâye paylaşmış; yeniden karar verilsin
+  }
+  const saveStories = () => save("stories", Object.fromEntries([...stories].filter(([id]) => hasStory({ id }))));
   const setPic = (id, url) => { if (/^https:/.test(url || "")) avatars.set(id, url); };
   const canSelect = (name) => name === "passive" || name === "none";
   const matches = (user) => !search || `${user.username} ${user.fullName}`.toLocaleLowerCase("tr").includes(search);
@@ -192,7 +204,7 @@
       for (const raw of data.users) {
         const id = String(raw.pk || raw.pk_id || raw.id || ""), username = String(raw.username || "");
         if (!/^\d+$/.test(id) || !/^[A-Za-z0-9._]{1,30}$/.test(username)) continue;
-        setPic(id, raw.profile_pic_url);
+        setPic(id, raw.profile_pic_url); setStory(id, raw);
         if (known.has(id)) continue;
         known.add(id);
         list.users.push({ id, username, fullName: String(raw.full_name || ""), isPrivate: Boolean(raw.is_private) });
@@ -206,7 +218,7 @@
       if (list.done) delete list.refresh;
       page += 1;
       save("list", list);
-      savePics();
+      savePics(); saveStories();
       render();
     }
     if (page && !stopped) await pause(T.profileBreak, "Liste tamam, profillere geçmeden mola:");
@@ -233,7 +245,7 @@
         });
       const found = info.data?.user;
       if (String(found?.pk || "") !== user.id || typeof found.media_count !== "number") throw new ReadError("gönderi sayısı gelmedi");   // boş yanıt "gönderi yok" demek olmayabilir; sayıyla doğrula
-      setPic(user.id, found.profile_pic_url);
+      setPic(user.id, found.profile_pic_url); setStory(user.id, found);
       if (found.media_count === 0) return { s: "none", c: Date.now() };
       throw new ReadError("gönderisi var ama Instagram göstermedi");
     }
@@ -241,6 +253,7 @@
     // Sorgu kullanıcı adıyla yapılır; ad değişip başkasına geçtiyse gelen gönderiler bu kişinin değildir.
     if (!items.some((item) => [item?.user, ...(item?.coauthor_producers || [])].some((u) => String(u?.pk || "") === user.id))) throw new ReadError("gelen gönderiler bu hesaba ait değil, kullanıcı adı değişmiş olabilir");
     setPic(user.id, items.flatMap((item) => [item?.user, ...(item?.coauthor_producers || [])]).find((u) => String(u?.pk || "") === user.id && u.profile_pic_url)?.profile_pic_url);
+    setStory(user.id, items.flatMap((item) => [item?.user, ...(item?.coauthor_producers || [])]).find((u) => String(u?.pk || "") === user.id && u.latest_reel_media !== undefined));
     const times = items.map((item) => Number(item?.taken_at) * 1000);
     if (times.some((t) => !(t > 0))) throw new ReadError("gönderi tarihi okunamadı");
     // En yeni tarih alındığı için baştaki eski sabit gönderiler sonucu bozmaz. Yalnız sabitler geldiyse karar verilemez.
@@ -265,7 +278,7 @@
       if (destroyed) return;
       done += 1;
       save("results", results);
-      savePics();
+      savePics(); saveStories();
       render();
       if (unread >= MAX_UNREAD) throw new StopError(`Üst üste ${MAX_UNREAD} profil okunamadı, araç durdu. Instagram yanıt yapısını değiştirmiş veya seni sınırlamış olabilir. Son neden: ${results[user.id].r}`);
     }
@@ -347,15 +360,18 @@
       actions += 1;
       setStatus(`${log.ok + log.skipped.length + log.failed.length + 1}/${log.total} @${user.username}`);
       if (Date.now() - results[user.id].c > RECHECK_AFTER) {
+        const knownStory = hasStory(user);
         try { results[user.id] = await readLastPost(user); } catch (error) {
           if (!(error instanceof ReadError)) throw error;
           results[user.id] = { s: "unread", c: Date.now(), r: error.message };
         }
         save("results", results);
+        saveStories();
         if (stopped) return;
-        if (!canSelect(classify(user))) {
+        const newStory = !knownStory && hasStory(user);   // onaydan sonra görülen hikâye: kullanıcı bunu bilmeden onayladı
+        if (newStory || !canSelect(classify(user))) {
           selected.delete(user.id);
-          log.skipped.push(`@${user.username}: ${classify(user) === "active" ? "yeniden paylaşım yapmış" : "son paylaşımı okunamadı"}`);
+          log.skipped.push(`@${user.username}: ${classify(user) === "active" ? "yeniden paylaşım yapmış" : canSelect(classify(user)) ? "şu an aktif hikâyesi var" : "son paylaşımı okunamadı"}`);
           render();
           continue;
         }
@@ -461,6 +477,8 @@
   #${ID} .ph-person { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-bottom: 1px solid rgba(247,244,239,.06); }
   #${ID} .ph-person input { flex: none; width: 15px; height: 15px; accent-color: #f0508a; cursor: pointer; }
   #${ID} .ph-person img { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #2b2823; object-fit: cover; }
+  #${ID} .ph-person img.ph-ring { outline: 2px solid #f0508a; outline-offset: 2px; }
+  #${ID} .ph-story { color: #ff8db5; font-size: 12px; font-weight: 600; }
   #${ID} .ph-info { flex: 1 1 auto; min-width: 0; }
   #${ID} .ph-info > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #${ID} .ph-info a { color: #f7f4ef; font-weight: 600; text-decoration: none; }
@@ -508,26 +526,26 @@
   const tabButtons = Object.keys(TABS).map((name) => { const b = button("ph-tab", "", () => { tab = name; confirming = false; listBox.scrollTop = 0; render(); }); tabBar.append(b); return [name, b]; });
   const searchInput = el("input", "ph-input ph-grow"); searchInput.type = "search"; searchInput.placeholder = "Ad veya kullanıcı adı ara"; searchInput.setAttribute("aria-label", searchInput.placeholder);
   const selectBtn = button("ph-link", "", () => {
-    const shown = visible(groups()), all = shown.every((u) => selected.has(u.id));
-    for (const u of shown) if (all) selected.delete(u.id); else selected.add(u.id);
+    const shown = visible(groups()), pool = shown.filter((u) => !hasStory(u)), all = pool.every((u) => selected.has(u.id));   // aktif hikâyesi olan yalnız elle seçilir
+    if (all) for (const u of shown) selected.delete(u.id); else for (const u of pool) selected.add(u.id);
     confirming = false; render();
   });
   const retryBtn = button("ph-link", "Yeniden dene", () => { for (const u of groups().unread) delete results[u.id]; save("results", results); startScan(); });
   const resetBtn = button("ph-link", "Baştan tara", () => {
     if (!confirm("Kayıtlı tarama silinip takip listen baştan okunsun mu? Korunanlar kalır.")) return;
-    list = { users: [], cursor: "", done: false }; results = {}; selected.clear(); log = null;
+    list = { users: [], cursor: "", done: false }; results = {}; stories.clear(); selected.clear(); log = null;
     save("list", list); save("results", results);
     startScan();
   });
   // Instagram listeyi bazen eksik verir. Bakılan kişiler ve tarihleri kalır, yalnız listede olmayanlar eklenir.
-  const refreshBtn = button("ph-link", "Eksikleri ekle", async () => {
+  const refreshBtn = button("ph-link", "Listeyi yenile", async () => {
     const before = list.users.length;
     list.cursor = ""; list.done = false; list.refresh = true;
     save("list", list);
     await startScan();
-    if (!destroyed && list.done) { warning = [`Liste yeniden okundu: ${list.users.length - before} yeni kişi eklendi, toplam ${list.users.length}.`, warning].filter(Boolean).join("\n"); render(); }
+    if (!destroyed && list.done) { warning = [`Liste yeniden okundu: ${list.users.length - before} yeni kişi eklendi, toplam ${list.users.length}. Aktif hikâyesi olan: ${list.users.filter(hasStory).length}.`, warning].filter(Boolean).join("\n"); render(); }
   });
-  refreshBtn.title = "Takip listeni yeniden okur, eksik kalanları ekler; bakılan profiller silinmez";
+  refreshBtn.title = "Takip listeni yeniden okur: eksik kalanları ekler, kimin aktif hikâyesi olduğunu günceller; bakılan profiller silinmez";
   const top = el("div", "ph-top");
   const filterRow = row(searchInput, selectBtn, retryBtn);
   top.append(row(dateLabel, dateInput), row(scanBtn, stopBtn), bar, row(countText, refreshBtn, resetBtn), statusText, row(warnText, forceBtn), moreRow, tabBar, filterRow);
@@ -561,12 +579,18 @@
       check.onchange = () => { if (check.checked) selected.add(user.id); else selected.delete(user.id); confirming = false; renderActions(groups()); };
       line.append(check);
     }
-    const img = el("img"); img.alt = ""; img.loading = "lazy"; img.onerror = () => { const blank = el("img"); blank.alt = ""; img.replaceWith(blank); };   // süresi geçmiş adreste kırık simge yerine boş daire
+    const img = el("img"); img.alt = ""; img.loading = "lazy"; img.onerror = () => { const blank = el("img"); blank.alt = ""; blank.className = img.className; img.replaceWith(blank); };   // süresi geçmiş adreste kırık simge yerine boş daire
     if (avatars.get(user.id)) img.src = avatars.get(user.id);
     const info = el("div", "ph-info"), link = el("a", "", user.username);
     link.href = `/${user.username}/`; link.target = "_blank"; link.rel = "noopener"; link.title = user.fullName || user.username;
     const sub = el("span", "ph-muted", detail(user)); sub.title = sub.textContent;
     info.append(link, sub);
+    if (hasStory(user)) {
+      img.classList.add("ph-ring");
+      const story = el("span", "ph-story", "Şu an aktif hikâyesi var");
+      story.title = `Son hikâye: ${new Date(stories.get(user.id)).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}`;
+      info.append(story);
+    }
     line.append(img, info);
     if (tab !== "unread") {
       const guard = button("ph-link", tab === "keep" ? "Korumayı kaldır" : "Koru", () => {
@@ -586,14 +610,17 @@
     const none = people.filter((u) => classify(u) === "none").length, passive = people.length - none;
     const split = none && passive ? `: ${passive} pasif + ${none} gönderisi yok` : "";
     foot.hidden = !canSelect(tab) || !(g[tab].length || people.length);
-    selectBtn.hidden = !canSelect(tab) || !shown.length;
+    const pool = shown.filter((u) => !hasStory(u));
+    selectBtn.hidden = !canSelect(tab) || !(pool.length || shown.some((u) => selected.has(u.id)));
     selectBtn.disabled = running === "unfollow";
-    selectBtn.textContent = shown.length && shown.every((u) => selected.has(u.id)) ? "Seçimi kaldır" : `Hepsini seç (${shown.length})`;
+    selectBtn.textContent = pool.every((u) => selected.has(u.id)) ? "Seçimi kaldır" : `Hepsini seç (${pool.length})`;
+    selectBtn.title = pool.length < shown.length ? "Aktif hikâyesi olanlar seçilmez; istersen tek tek işaretleyebilirsin" : "";
+    const withStory = people.filter(hasStory);
     unfollowBtn.disabled = running === "unfollow" || !people.length;
     unfollowBtn.textContent = confirming ? `Evet, ${people.length} kişiyi takipten çık` : people.length ? `Takipten çık (${people.length}${split})` : "Takipten çıkmak için kişi seç";
     cancelBtn.hidden = confirmText.hidden = !confirming;
     const left = Math.max(0, DAILY_UNFOLLOW_LIMIT - countToday("unfollows"));
-    confirmText.textContent = confirming ? `Takipten çıkılacak${split && ` (${split.slice(2)})`}: ${people.map((u) => "@" + u.username).join(", ")}.${people.length > left ? ` Bugün en çok ${left} kişi çıkarılır, kalanı yarına kalır.` : ""}${running === "scan" ? " Süren tarama durur, sonra Devam et ile kaldığı yerden sürer." : ""} Araç bunu geri alamaz.` : "";
+    confirmText.textContent = confirming ? `Takipten çıkılacak${split && ` (${split.slice(2)})`}: ${people.map((u) => "@" + u.username).join(", ")}.${people.length > left ? ` Bugün en çok ${left} kişi çıkarılır, kalanı yarına kalır.` : ""}${withStory.length ? ` Şu an aktif hikâyesi olanlar: ${withStory.map((u) => "@" + u.username).join(", ")}.` : ""}${running === "scan" ? " Süren tarama durur, sonra Devam et ile kaldığı yerden sürer." : ""} Araç bunu geri alamaz.` : "";
   }
 
   function render() {

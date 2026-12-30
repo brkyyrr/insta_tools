@@ -28,7 +28,7 @@ Görsellerdeki kişiler ve sayılar örnektir. Yakından bakmak için görsele t
 | Reels İstatistikleri | 2.0.2 | [tools/reels-insights/reels-insights.js](tools/reels-insights/reels-insights.js) |
 | Profil Beğenme | 1.1.0 | [tools/profile-like/profile-like.js](tools/profile-like/profile-like.js) |
 | Yorumcu ve Takipçi İnceleme | 1.3.0 | [tools/commenters/commenters.js](tools/commenters/commenters.js) |
-| Uyuyan Hesaplar | 1.3.1 | [tools/passive/passive.js](tools/passive/passive.js) |
+| Uyuyan Hesaplar | 1.4.0 | [tools/passive/passive.js](tools/passive/passive.js) |
 
 ### Takip Etmeyenler + Engelle
 
@@ -186,7 +186,9 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 5. Ertesi gün kodu aynı tarayıcıda yeniden yapıştırıp **Devam et**'e bas; tarama kaldığı yerden sürer.
 
 - Şifre istemez; tarayıcında açık olan Instagram oturumuyla çalışan bir script'tir.
-- En yeni gönderinin tarihine bakar; baştaki eski sabit gönderiler sonucu bozmaz. Profilin gönderi ızgarasında görünenler sayılır, hikâyeler sayılmaz.
+- En yeni gönderinin tarihine bakar; baştaki eski sabit gönderiler sonucu bozmaz. Profilin gönderi ızgarasında görünenler sayılır; hikâye paylaşmak hesabı pasif olmaktan çıkarmaz.
+- Hesabın şu an aktif hikâyesi varsa listede **Şu an aktif hikâyesi var** yazar. **Hepsini seç** bu kişileri atlar, istersen tek tek işaretleyebilirsin. Hikâye açılmaz, bunun için ek istek de atılmaz; eski veya öne çıkan hikâyelere bakılmaz.
+- Sonuç 24 saatten eskiyse takipten çıkarmadan hemen önce hesaba yeniden bakılır; yeni gönderi veya hikâye görülürse kişi atlanır.
 - Hiç gönderisi olmayanlar **Gönderisi yok** sekmesindedir. Okunamayan hesaplar pasif sayılmaz ve seçilemez; **Yeniden dene** ile tekrar okunur.
 - Seni geri takip edip etmediklerine bakmaz. Geri takip etmeyenler için **Takip Etmeyenler + Engelle** aracını kullan.
 - Profiller arasında 12-20 sn, her 10 profilde bir 2-3 dk bekler. Günde en çok 50 profile bakar; 50 profil yaklaşık 25 dakika sürer.
@@ -195,13 +197,14 @@ Takip ettiklerinden, seçtiğin tarihten beri hiç gönderi paylaşmayanları bu
 - **Pasif** ve **Gönderisi yok** sekmelerinde ayrı ayrı işaretleyebilirsin; **Takipten çık** ikisini birlikte işler.
 - Günde en çok 100 kişiyi takipten çıkarır; her 5 kişide bir 5 dakika mola verir.
 - Sınırlar kodun başındadır (`DAILY_SCAN_LIMIT`, `DAILY_UNFOLLOW_LIMIT`). Artıracaksan yavaş yavaş artır.
-- Listedeki sayı profilindekinden azsa **Eksikleri ekle**'ye bas. Okunan tarihler silinmez. Kapatılmış hesaplar sayıya dahil olup listede görünmeyebilir.
+- Listedeki sayı profilindekinden azsa veya hikâye durumunu güncellemek istersen **Listeyi yenile**'ye bas. Okunan tarihler silinmez. Kapatılmış hesaplar sayıya dahil olup listede görünmeyebilir.
 - Tarih 24 saatten eskiyse araç takipten çıkmadan önce son paylaşıma yeniden bakar; yeni paylaşım yapanı atlar.
 - Instagram sınır koyar veya uyarı verirse durur ve en az 1 saat (uyarıda 3 saat) bekletir. **Yine de başlat** bu beklemeyi atlar, ama sınır sürüyorsa kısıtlama uzayabilir.
 - Takip listen ve sonuçlar yalnız bu tarayıcıda durur, dışarı gönderilmez. Site verilerini silersen tarama baştan başlar.
 
 **Yenilikler**
 
+- **1.4.0** (30 Aralık 2026): Şu an aktif hikâyesi olanlar listede belirtilir ve Hepsini seç onları atlar; ek istek atılmaz. Eksikleri ekle düğmesi Listeyi yenile oldu, hikâye durumunu da günceller.
 - **1.3.1** (29 Aralık 2026): Aracın adı Uyuyan Hesaplar oldu (eski adı Pasif Hesaplar); kayıtlı taramaların korunur.
 - **1.3.0** (27 Aralık 2026): Pasif ve Gönderisi yok sekmelerinde işaretlediklerin birlikte takipten çıkarılır; günlük takipten çıkma sınırı 100 oldu.
 - **1.2.0** (27 Aralık 2026): Devam et artık takipten çıkma sürerken ve bekleme süresinde de çalışır; önce uyarır, kararı sana bırakır. Tarama sürerken de seçtiklerini takipten çıkmaya geçebilirsin.

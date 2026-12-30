@@ -40,12 +40,13 @@ const scenes = {
   'commenters:confirm': async () => { await scenes['commenters:private'](); await click(byText('.cr-btn', 'Seçili 3')); marks = [['.cr-warn'], [byText('.cr-btn', 'Onayla')]]; },
   'commenters:requests': async () => { await click(byText('.cr-tab', 'İsteklerim')); marks = [[byText('.cr-link', 'Geri çek')], [byText('.cr-btn', 'Durumlara')]]; },
   'passive:idle': async () => { marks = [['#ph-date'], [byText('.ph-btn', 'Taramayı')]]; },
-  'passive:pick': async () => { for (const i of [0, 1, 2]) await click(all('.ph-person input')[i]); marks = [all('.ph-person input').slice(0, 3), [all('.ph-person .ph-link')[3]]]; },
+  'passive:pick': async () => { for (const i of [0, 1, 2]) await click(all('.ph-person input')[i]); marks = [all('.ph-person input').slice(0, 3), [all('.ph-person img')[3], all('.ph-info')[3], all('.ph-person .ph-link')[3]]]; },
   'passive:confirm': async () => { await scenes['passive:pick'](); await click(byText('.ph-btn', 'Takipten çık (3)')); marks = [[byText('.ph-btn', 'Evet')]]; },
 };
 const passiveScan = () => {
   const ages = { 'gece.treni': 912, 'limon.agaci': 540, 'kum.saati': 301, 'nar.cicegi': 188, 'robot.atolye': 97 };
   store.ph_list_111 = JSON.stringify({ done: true, cursor: '', users: names.map((n, i) => ({ id: String(i + 1), username: n, fullName: title(n), isPrivate: false })) });
+  store.ph_stories_111 = JSON.stringify({ [names.indexOf('nar.cicegi') + 1]: NOW - 2 * 36e5 });
   store.ph_results_111 = JSON.stringify(Object.fromEntries(names.map((n, i) => [i + 1, n === 'mavi.kare' ? { s: 'none', c: NOW } : { s: 'ok', t: NOW - (ages[n] || i + 1) * DAY, c: NOW }])));
 };
 const trim = () => { all('.cr-tabs')[0].remove(); byText('.cr-row', 'Kaç').remove(); byText('.cr-check', 'Yanıt').remove(); };
